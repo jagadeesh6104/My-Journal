@@ -1,0 +1,2977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            bg: '#090a0c',
+            surface: '#121417',
+            surfaceHover: '#191c20',
+            elevated: '#1b1e23',
+            borderSubtle: '#23272e',
+            borderStrong: '#2f343d',
+            profit: '#10d884',
+            loss: '#f6465d',
+            muted: '#8b929e',
+            mutedDark: '#5b626e',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    html, body {
+      background-color: #090a0c;
+      color: #f3f4f6;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #23272e;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #363c46;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.75);
+      cursor: pointer;
+    }
+    .privacy-blur {
+      letter-spacing: 0.04em;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.97) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    .animate-modal-in {
+      animation: modalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .chip-active {
+      background-color: #242830 !important;
+      color: #f9fafb !important;
+      border-color: #3f4652 !important;
+    }
+    .cal-cell {
+      aspect-ratio: 1 / 1.05;
+    }
+    @media (min-width: 640px) {
+      .cal-cell {
+        aspect-ratio: 1.25 / 1;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-bg text-gray-100 pb-28 selection:bg-profit/30 selection:text-white">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-bg/90 backdrop-blur-md border-b border-borderSubtle/60">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <h1 class="text-[19px] sm:text-xl font-bold tracking-tight text-white truncate">My Journal</h1>
+        <button id="syncPill" type="button" title="Supabase cloud sync settings"
+          class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface hover:bg-surfaceHover border border-borderSubtle text-[11px] font-medium text-muted hover:text-white shrink-0 transition-colors cursor-pointer">
+          <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-profit"></span>
+          <span id="syncText">Synced</span>
+        </button>
+      </div>
+      <div class="flex items-center gap-1">
+        <button id="privacyToggleBtn" type="button" title="Toggle privacy mode" aria-label="Toggle privacy mode"
+          class="p-2 rounded-full text-muted hover:text-white hover:bg-surface transition-colors">
+          <!-- Eye Open SVG -->
+          <svg id="eyeOpenIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <!-- Eye Off SVG -->
+          <svg id="eyeOffIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.584 10.587a2 2 0 002.828 2.826M9.878 5.09A9.956 9.956 0 0112 5c4.478 0 8.268 2.943 9.542 7a9.978 9.978 0 01-2.042 3.368M6.228 6.228A9.963 9.963 0 002.458 12c1.274 4.057 5.064 7 9.542 7 1.484 0 2.893-.323 4.16-.903" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-4 space-y-5">
+
+    <!-- Market Switcher Tabs (Crypto / Indian Market) -->
+    <div id="marketTabsBar" role="tablist" aria-label="Market tabs"
+      class="bg-surface border border-borderSubtle rounded-2xl p-1 grid grid-cols-2 gap-1">
+      <button type="button" data-market="crypto" class="market-tab-btn py-2 px-3 rounded-xl text-[13px] sm:text-[14px] font-semibold transition-all flex items-center justify-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-profit"></span>
+        <span>Crypto</span>
+        <span id="marketCountCrypto" class="text-[11px] font-medium text-muted tabular-nums">0</span>
+      </button>
+      <button type="button" data-market="indian" class="market-tab-btn py-2 px-3 rounded-xl text-[13px] sm:text-[14px] font-semibold transition-all flex items-center justify-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+        <span>Indian Market</span>
+        <span id="marketCountIndian" class="text-[11px] font-medium text-muted tabular-nums">0</span>
+      </button>
+    </div>
+
+    <!-- Account Selector + Actions Row -->
+    <div class="flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="relative">
+          <select id="accountSelect" aria-label="Select trading account"
+            class="appearance-none bg-transparent pr-7 pl-1 py-1.5 text-[15px] sm:text-base font-semibold text-white cursor-pointer focus:outline-none">
+          </select>
+          <svg class="w-4 h-4 text-muted pointer-events-none absolute right-1 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+        <button id="addAccountBtn" type="button" title="Manage accounts" aria-label="Add or manage accounts"
+          class="w-7 h-7 rounded-lg bg-surface hover:bg-surfaceHover border border-borderSubtle flex items-center justify-center text-muted hover:text-white transition-colors shrink-0">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="exportBtn" type="button"
+          class="px-3.5 py-1.5 rounded-xl bg-surface hover:bg-surfaceHover border border-borderSubtle text-[13px] font-medium text-gray-200 transition-colors">
+          Export
+        </button>
+        <button id="importBtn" type="button"
+          class="px-3.5 py-1.5 rounded-xl bg-surface hover:bg-surfaceHover border border-borderSubtle text-[13px] font-medium text-gray-200 transition-colors">
+          Import
+        </button>
+        <input id="importFileInput" type="file" accept=".json,.csv" class="hidden" />
+      </div>
+    </div>
+
+    <!-- Timeframe Segmented Control -->
+    <div id="timeframeBar" role="tablist" aria-label="Timeframe filter"
+      class="bg-surface border border-borderSubtle rounded-full p-1 grid grid-cols-5 gap-1">
+      <button type="button" data-tf="today" class="tf-btn py-1.5 rounded-full text-[13px] font-medium transition-all text-muted hover:text-gray-200">Today</button>
+      <button type="button" data-tf="week" class="tf-btn py-1.5 rounded-full text-[13px] font-medium transition-all text-muted hover:text-gray-200">Week</button>
+      <button type="button" data-tf="month" class="tf-btn py-1.5 rounded-full text-[13px] font-medium transition-all text-muted hover:text-gray-200">Month</button>
+      <button type="button" data-tf="year" class="tf-btn py-1.5 rounded-full text-[13px] font-medium transition-all text-muted hover:text-gray-200">Year</button>
+      <button type="button" data-tf="custom" class="tf-btn py-1.5 rounded-full text-[13px] font-medium transition-all text-muted hover:text-gray-200">Custom</button>
+    </div>
+
+    <!-- Custom Date Range Picker Card ("Your own range") -->
+    <div id="customRangeCard" class="hidden bg-surface border border-borderSubtle rounded-3xl p-4 sm:p-5 space-y-4 animate-fade-in">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-[16px] sm:text-[17px] font-bold text-white tracking-tight">Your own range</h2>
+        <button id="closeCustomRangeBtn" type="button" aria-label="Close custom range"
+          class="w-7 h-7 rounded-full hover:bg-surfaceHover flex items-center justify-center text-muted hover:text-white transition-colors">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="customFromInput" class="block text-[12px] font-medium text-muted mb-1.5">From</label>
+          <input id="customFromInput" type="date"
+            class="w-full bg-elevated border border-borderSubtle focus:border-blue-500 rounded-2xl px-3.5 py-2.5 text-[14px] text-white tabular-nums focus:outline-none transition-colors" />
+        </div>
+        <div>
+          <label for="customToInput" class="block text-[12px] font-medium text-muted mb-1.5">To</label>
+          <input id="customToInput" type="date"
+            class="w-full bg-elevated border border-borderSubtle focus:border-blue-500 rounded-2xl px-3.5 py-2.5 text-[14px] text-white tabular-nums focus:outline-none transition-colors" />
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" data-preset="7d" class="range-preset-btn px-3.5 py-2 rounded-full bg-elevated hover:bg-surfaceHover border border-borderSubtle text-[13px] font-medium text-gray-200 transition-colors">Last 7 days</button>
+        <button type="button" data-preset="30d" class="range-preset-btn px-3.5 py-2 rounded-full bg-elevated hover:bg-surfaceHover border border-borderSubtle text-[13px] font-medium text-gray-200 transition-colors">Last 30 days</button>
+        <button type="button" data-preset="lastMonth" class="range-preset-btn px-3.5 py-2 rounded-full bg-elevated hover:bg-surfaceHover border border-borderSubtle text-[13px] font-medium text-gray-200 transition-colors">Last month</button>
+        <button type="button" data-preset="lastQuarter" class="range-preset-btn px-3.5 py-2 rounded-full bg-elevated hover:bg-surfaceHover border border-borderSubtle text-[13px] font-medium text-gray-200 transition-colors">Last quarter</button>
+      </div>
+      <div class="flex justify-end pt-1">
+        <button id="applyCustomRangeBtn" type="button"
+          class="px-6 py-2.5 rounded-2xl bg-elevated hover:bg-[#2a2f38] border border-borderStrong text-[14px] font-semibold text-white transition-colors">
+          Show
+        </button>
+      </div>
+    </div>
+
+    <!-- Hero Net P&L Summary -->
+    <section class="pt-1 pb-1">
+      <p id="heroLabel" class="text-[13px] text-muted font-medium">This month · net P&amp;L</p>
+      <div id="heroPnl" class="text-[42px] sm:text-5xl font-bold tracking-tight tabular-nums leading-tight mt-1 text-profit">
+        $0.00
+      </div>
+      <div class="flex flex-wrap items-center gap-2 mt-2.5">
+        <span id="heroDeltaBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-profit/10 text-profit border border-profit/20 text-[12px] font-medium tabular-nums">
+          ▲ $0.00 vs last month
+        </span>
+        <span id="heroDisciplineBadge" class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface border border-borderSubtle text-gray-300 text-[12px] font-medium tabular-nums">
+          Discipline 0%
+        </span>
+      </div>
+      <p id="heroSubtitle" class="text-[13px] text-muted mt-2.5 tabular-nums">
+        0 trades · $0.00 per trade
+      </p>
+
+      <!-- Capital Card -->
+      <div class="mt-4 bg-surface border border-borderSubtle rounded-2xl p-4">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-[13px] font-semibold text-white">Capital</span>
+            <span id="capitalRoiBadge" class="px-2 py-0.5 rounded-full bg-elevated border border-borderSubtle text-[11px] font-medium text-muted tabular-nums">Set capital</span>
+          </div>
+          <button id="editCapitalBtn" type="button"
+            class="px-3 py-1 rounded-lg bg-elevated hover:bg-surfaceHover border border-borderSubtle text-[12px] font-medium text-gray-200 transition-colors shrink-0">
+            Edit capital
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-3 text-left">
+          <div class="min-w-0">
+            <div class="text-[11px] text-muted truncate">Starting capital</div>
+            <div id="capOpenVal" class="text-[16px] sm:text-[18px] font-bold text-gray-100 tabular-nums mt-0.5 truncate">$0.00</div>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[11px] text-muted truncate">Current capital</div>
+            <div id="capCurrentVal" class="text-[16px] sm:text-[18px] font-bold text-profit tabular-nums mt-0.5 truncate">$0.00</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2x2 Metrics Grid (4 cols on desktop) -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
+      <!-- Win Rate Card -->
+      <div class="bg-surface border border-borderSubtle rounded-2xl p-4 flex flex-col justify-between min-h-[152px]">
+        <span class="text-[13px] text-muted font-medium">Win rate</span>
+        <div class="flex items-center gap-3.5 mt-3">
+          <div class="relative w-[68px] h-[68px] shrink-0">
+            <svg viewBox="0 0 80 80" class="w-full h-full -rotate-90">
+              <circle cx="40" cy="40" r="32" fill="none" stroke="#23272e" stroke-width="7.5" />
+              <circle id="winRateRingLoss" cx="40" cy="40" r="32" fill="none" stroke="#f6465d" stroke-width="7.5"
+                stroke-dasharray="201.06" stroke-dashoffset="0" stroke-linecap="butt" class="transition-all duration-500" />
+              <circle id="winRateRingWin" cx="40" cy="40" r="32" fill="none" stroke="#10d884" stroke-width="7.5"
+                stroke-dasharray="201.06" stroke-dashoffset="201.06" stroke-linecap="round" class="transition-all duration-500" />
+            </svg>
+            <span id="winRatePct" class="absolute inset-0 flex items-center justify-center text-[15px] font-bold text-white tabular-nums">
+              0%
+            </span>
+          </div>
+          <div class="space-y-1.5 text-[12px] sm:text-[13px] tabular-nums min-w-0">
+            <div class="flex items-center gap-1.5 text-gray-200">
+              <span class="w-2 h-2 rounded-[3px] bg-profit shrink-0"></span>
+              <span id="wonCount">0 won</span>
+            </div>
+            <div class="flex items-center gap-1.5 text-gray-200">
+              <span class="w-2 h-2 rounded-[3px] bg-loss shrink-0"></span>
+              <span id="lostCount">0 lost</span>
+            </div>
+            <div id="beCountWrap" class="hidden flex items-center gap-1.5 text-muted text-[11px]">
+              <span class="w-2 h-2 rounded-[3px] bg-gray-500 shrink-0"></span>
+              <span id="beCount">0 BE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profit Factor Card -->
+      <div class="bg-surface border border-borderSubtle rounded-2xl p-4 flex flex-col justify-between min-h-[152px]">
+        <span class="text-[13px] text-muted font-medium">Profit factor</span>
+        <div class="mt-2">
+          <div id="profitFactorVal" class="text-[28px] sm:text-[30px] font-bold text-loss tabular-nums leading-none">
+            0.00
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-elevated overflow-hidden mt-4 flex">
+            <div id="pfBarWin" class="h-full bg-profit transition-all duration-500" style="width: 0%"></div>
+            <div id="pfBarLoss" class="h-full bg-loss transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <p id="pfSubtext" class="text-[11px] sm:text-[12px] text-muted mt-2.5 tabular-nums leading-snug">
+            Won $0.00 · lost $0.00
+          </p>
+        </div>
+      </div>
+
+      <!-- Average Win vs Loss Card -->
+      <div class="bg-surface border border-borderSubtle rounded-2xl p-4 flex flex-col justify-between min-h-[152px]">
+        <span class="text-[13px] text-muted font-medium">Average win vs loss</span>
+        <div class="space-y-2.5 mt-3">
+          <div class="flex items-center gap-2 text-[12px]">
+            <span class="text-muted w-8 shrink-0">Win</span>
+            <div class="flex-1 h-2 rounded-full bg-elevated overflow-hidden">
+              <div id="avgWinBar" class="h-full bg-profit rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <span id="avgWinVal" class="text-profit font-semibold tabular-nums shrink-0">$0.00</span>
+          </div>
+          <div class="flex items-center gap-2 text-[12px]">
+            <span class="text-muted w-8 shrink-0">Loss</span>
+            <div class="flex-1 h-2 rounded-full bg-elevated overflow-hidden">
+              <div id="avgLossBar" class="h-full bg-loss rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <span id="avgLossVal" class="text-loss font-semibold tabular-nums shrink-0">$0.00</span>
+          </div>
+        </div>
+        <p id="payoffText" class="text-[12px] text-muted mt-3 tabular-nums">Payoff 0.00</p>
+      </div>
+
+      <!-- Max Drawdown Card -->
+      <div class="bg-surface border border-borderSubtle rounded-2xl p-4 flex flex-col justify-between min-h-[152px]">
+        <span class="text-[13px] text-muted font-medium">Max drawdown</span>
+        <div class="mt-2">
+          <div id="maxDdVal" class="text-[28px] sm:text-[30px] font-bold text-loss tabular-nums leading-none">
+            $0.00
+          </div>
+          <p id="losingStreakText" class="text-[12px] text-muted mt-4 tabular-nums">
+            Max losing run: 0
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts Section: Responsive 2-column on desktop -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+      <!-- This Week Bar Chart -->
+      <section class="bg-surface border border-borderSubtle rounded-2xl p-4 sm:p-5 flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-[15px] font-semibold text-white">This week</h2>
+          <span id="weekTotalVal" class="text-[15px] font-semibold text-profit tabular-nums">$0.00</span>
+        </div>
+        <div id="weeklyBars" class="grid grid-cols-7 gap-2 sm:gap-3 flex-1 items-end pt-1">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- Equity Curve Card -->
+      <section class="bg-surface border border-borderSubtle rounded-2xl p-4 sm:p-5 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-baseline gap-2">
+            <h2 class="text-[15px] font-semibold text-white">Equity</h2>
+            <span id="equityPeriodLabel" class="text-[12px] text-muted">This month</span>
+          </div>
+          <span id="equityTotalVal" class="text-[15px] font-semibold text-profit tabular-nums">$0.00</span>
+        </div>
+        <div id="equityChartWrap" class="relative w-full h-48 sm:h-52 flex-1">
+          <svg id="equitySvg" class="w-full h-full overflow-visible" viewBox="0 0 400 180" preserveAspectRatio="none">
+            <!-- Rendered by JS -->
+          </svg>
+          <div id="equityTooltip" class="hidden pointer-events-none absolute z-10 px-2.5 py-1.5 rounded-lg bg-elevated border border-borderStrong text-[11px] text-white shadow-xl whitespace-nowrap tabular-nums"></div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Monthly P&L Calendar -->
+    <section class="bg-surface border border-borderSubtle rounded-2xl p-4 sm:p-5">
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 id="calMonthTitle" class="text-[16px] font-semibold text-white">December 2026</h2>
+            <button id="calPrevBtn" type="button" aria-label="Previous month"
+              class="w-6 h-6 rounded-lg hover:bg-surfaceHover flex items-center justify-center text-muted hover:text-white transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <button id="calNextBtn" type="button" aria-label="Next month"
+              class="w-6 h-6 rounded-lg hover:bg-surfaceHover flex items-center justify-center text-muted hover:text-white transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+          <p id="calDaysSummary" class="text-[12px] text-muted mt-0.5 tabular-nums">0 green · 0 red days</p>
+        </div>
+        <span id="calMonthTotal" class="text-[15px] font-semibold text-profit tabular-nums">$0.00</span>
+      </div>
+
+      <!-- Day names header -->
+      <div class="grid grid-cols-7 gap-1.5 sm:gap-2 text-center text-[12px] text-muted font-medium mb-2">
+        <div>Mo</div>
+        <div>Tu</div>
+        <div>We</div>
+        <div>Th</div>
+        <div>Fr</div>
+        <div>Sa</div>
+        <div>Su</div>
+      </div>
+
+      <!-- Calendar cells -->
+      <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- Bottom Tabs Section: Trades / Insights / Open -->
+    <section id="journalBottomSection" class="pt-1">
+      <div class="flex items-center justify-between border-b border-borderSubtle gap-2">
+        <div class="flex items-center gap-5 sm:gap-6">
+          <button type="button" data-tab="trades" class="main-tab relative pb-2.5 text-[14px] font-semibold text-white transition-colors flex items-center gap-1.5">
+            <span>Trades</span>
+            <span id="tabTradesCount" class="text-muted text-[13px] font-medium tabular-nums">0</span>
+            <span class="tab-underline absolute left-0 right-0 bottom-0 h-[2px] bg-white rounded-full"></span>
+          </button>
+          <button type="button" data-tab="insights" class="main-tab relative pb-2.5 text-[14px] font-medium text-muted hover:text-gray-200 transition-colors">
+            <span>Insights</span>
+            <span class="tab-underline hidden absolute left-0 right-0 bottom-0 h-[2px] bg-white rounded-full"></span>
+          </button>
+          <button type="button" data-tab="open" class="main-tab relative pb-2.5 text-[14px] font-medium text-muted hover:text-gray-200 transition-colors flex items-center gap-1.5">
+            <span>Open</span>
+            <span id="tabOpenCount" class="text-muted text-[13px] font-medium tabular-nums">0</span>
+            <span class="tab-underline hidden absolute left-0 right-0 bottom-0 h-[2px] bg-white rounded-full"></span>
+          </button>
+        </div>
+        <button id="clearAllBtn" type="button" class="pb-2.5 text-[12px] font-medium text-muted hover:text-loss transition-colors shrink-0">
+          Clear all
+        </button>
+      </div>
+
+      <!-- Active Date Filter Chip -->
+      <div id="activeDateFilterBar" class="hidden mt-3 flex items-center gap-2">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-elevated border border-borderStrong text-[12px] text-gray-200">
+          <span>Filtered day: <strong id="activeDateFilterLabel" class="text-white"></strong></span>
+          <button id="clearDateFilterBtn" type="button" aria-label="Clear day filter" class="text-muted hover:text-white">✕</button>
+        </span>
+      </div>
+
+      <!-- Trades & Open Tab Controls -->
+      <div id="tradesControls" class="mt-4 space-y-3">
+        <div class="relative">
+          <input id="searchInput" type="text" placeholder="Search notes, symbols, setups"
+            class="w-full bg-surface border border-borderSubtle focus:border-borderStrong rounded-xl px-4 py-2.5 text-[14px] text-white placeholder-mutedDark focus:outline-none transition-colors" />
+          <button id="clearSearchBtn" type="button" aria-label="Clear search"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-white text-sm">✕</button>
+        </div>
+
+        <div id="sortChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button type="button" data-sort="date" class="sort-chip shrink-0 px-3 py-1.5 rounded-full bg-surface border border-borderSubtle text-[12px] font-medium text-gray-300 hover:text-white transition-colors">
+            Date <span class="sort-arrow ml-0.5">↓</span>
+          </button>
+          <button type="button" data-sort="symbol" class="sort-chip shrink-0 px-3 py-1.5 rounded-full bg-surface border border-borderSubtle text-[12px] font-medium text-gray-300 hover:text-white transition-colors">
+            Symbol <span class="sort-arrow ml-0.5"></span>
+          </button>
+          <button type="button" data-sort="side" class="sort-chip shrink-0 px-3 py-1.5 rounded-full bg-surface border border-borderSubtle text-[12px] font-medium text-gray-300 hover:text-white transition-colors">
+            Side <span class="sort-arrow ml-0.5"></span>
+          </button>
+          <button type="button" data-sort="size" class="sort-chip shrink-0 px-3 py-1.5 rounded-full bg-surface border border-borderSubtle text-[12px] font-medium text-gray-300 hover:text-white transition-colors">
+            Size <span class="sort-arrow ml-0.5"></span>
+          </button>
+          <button type="button" data-sort="pnl" class="sort-chip shrink-0 px-3 py-1.5 rounded-full bg-surface border border-borderSubtle text-[12px] font-medium text-gray-300 hover:text-white transition-colors">
+            Net P&amp;L <span class="sort-arrow ml-0.5"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Trades List Container -->
+      <div id="tradesListContainer" class="mt-4 space-y-2.5">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Insights Container -->
+      <div id="insightsContainer" class="hidden mt-4 space-y-4">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Bottom CTA Pill Button -->
+  <div class="fixed bottom-5 inset-x-0 z-30 flex justify-center pointer-events-none px-4">
+    <button id="openLogModalBtn" type="button"
+      class="pointer-events-auto inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-gray-100 active:scale-[0.98] text-[#090a0c] font-semibold text-[15px] shadow-[0_8px_30px_rgba(0,0,0,0.65)] transition-all">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+      </svg>
+      Log a trade
+    </button>
+  </div>
+
+  <!-- LOG / EDIT TRADE MODAL -->
+  <div id="tradeModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-md max-h-[92vh] overflow-y-auto bg-[#14161a] border border-borderStrong rounded-3xl p-5 sm:p-6 shadow-2xl animate-modal-in">
+      <div class="flex items-center justify-between mb-5">
+        <h2 id="tradeModalTitle" class="text-[20px] font-bold text-white tracking-tight">Log a trade</h2>
+        <button id="closeTradeModalBtn" type="button" aria-label="Close modal"
+          class="w-8 h-8 rounded-full hover:bg-surfaceHover flex items-center justify-center text-muted hover:text-white transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="tradeForm" class="space-y-4">
+        <input type="hidden" id="editTradeId" />
+
+        <!-- Symbol & Account -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="fSymbol" class="block text-[12px] font-medium text-muted mb-1.5">Symbol</label>
+            <input id="fSymbol" type="text" required placeholder="BTCUSDT" list="symbolSuggestions"
+              class="w-full bg-elevated border border-borderSubtle focus:border-borderStrong rounded-xl px-3.5 py-2.5 text-[14px] text-white uppercase placeholder-mutedDark focus:outline-none" />
+            <datalist id="symbolSuggestions">
+              <option value="BTCUSDT"></option>
+              <option value="ETHUSDT"></option>
+              <option value="SOLUSDT"></option>
+              <option value="NIFTY"></option>
+              <option value="BANKNIFTY"></option>
+              <option value="XAUUSD"></option>
+              <option value="EURUSD"></option>
+              <option value="AAPL"></option>
+              <option value="NVDA"></option>
+            </datalist>
+          </div>
+          <div>
+            <label for="fAccount" class="block text-[12px] font-medium text-muted mb-1.5">Account</label>
+            <select id="fAccount"
+              class="w-full bg-elevated border border-borderSubtle focus:border-borderStrong rounded-xl px-3 py-2.5 text-[14px] text-white focus:outline-none">
+            </select>
+          </div>
+        </div>
+
+        <!-- Side / Status / Duration -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="fSide" class="block text-[12px] font-medium text-muted mb-1.5">Side</label>
+            <select id="fSide"
+              class="w-full bg-elevated border border-borderSubtle focus:border-borderStrong rounded-xl px-2.5 py-2.5 text-[14px] text-white focus:outline-none">
+              <option value="Long">Long</option>
+              <option value="Short">Short</option>
+            </select>
+          </div>
+          <div>
+            <label for="fStatus" class="block text-[12px] font-medium text-muted mb-1.5">Status</label>
+            <select id="fStatus"
+              class="w-full bg-elevated border border-borderSubtle focus:border-borderStrong rounded-xl px-2.5 py-2.5 text-[14px] text-white focus:outline-none">
+              <option value="Closed">Closed</option>
+              <option value="Open">Open</option>
+            </select>
+          </div>
+          <div>
+            <label for="fDuration" class="block text-[12px] font-medium text-muted mb-1.5">Duration</label>
+            <input id="fDuration" type="text" placeholder="1h"
+              class="w-full bg-elevated border border-borderSubtle focus:border-borderStrong rounded-xl px-3 py-2.5 text-[14px] text-white placeholder-mutedDark focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Date & Time -->
+        <div>
+          <label for="fDateTime" class="block text-[12px] font-medium text-muted mb-1.5">Date &amp; Time</label>
+          <input id="fDateTime" type="datetime-local" required
+            class="w-full bg-elevated border border-borderSubtle focus:border-borderStrong rounded-xl px-3.5 py-2.5 text-[14px] text-white focus:outline-none tabular-nums" />
+        </div>
+
+        <!-- Entry / Exit / Size -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="fEntry" class="block text-[12px] font-medium text-muted mb-1.5">Entry Price</label>
+            <input id="fEntry" type="number" step="any" placeholder="94200"
+              class="w-full bg-elevated border border-borderSubtle focus:border-borderStrong rounded-xl px-3 py-2.5 text-[14px] text-white placeholder-mutedDark focus:outline-none tabular-nums" />
+          </div>
+          <div>
+            <label for="fExit" class="block text-[12px] font-medium text-muted mb-1.5">Exit Price</label>
+            <input id="fExit" type="number" step="any" placeholder="94500"
+              class="w-full bg-elevated border border-borderSubtle focus:border-borderStrong rounded-xl px-3 py-2.5 text-[14px] text-white placeholder-mutedDark focus:outline-none tabular-nums disabled:opacity-40" />
+          </div>
+          <div>
+            <label for="fSize" class="block text-[12px] font-medium text-muted mb-1.5">Size (Units)</label>
+            <input id="fSize" type="number" step="any" placeholder="0.5"
+              class="w-full bg-elevated border border-borderSubtle focus:border-borderStrong rounded-xl px-3 py-2.5 text-[14px] text-white placeholder-mutedDark focus:outline-none tabular-nums" />
+          </div>
+        </div>
+
+        <!-- Stop Loss / Risk / Fees -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="fStopLoss" class="block text-[12px] font-medium text-muted mb-1.5">Stop Loss (opt)</label>
+            <input id="fStopLoss" type="number" step="any" placeholder="94000"
+              class="w-full bg-elevated border border-borderSubtle focus:border-borderStrong rounded-xl px-3 py-2.5 text-[14px] text-white placeholder-mutedDark focus:outline-none tabular-nums" />
+          </div>
+          <div>
+            <label id="fRiskLabel" for="fRisk" class="block text-[12px] font-medium text-muted mb-1.5">Risk $ (opt)</label>
+            <input id="fRisk" type="number" step="any" placeholder="100"
+              class="w-full bg-elevated border border-borderSubtle focus:border-borderStrong rounded-xl px-3 py-2.5 text-[14px] text-white placeholder-mutedDark focus:outline-none tabular-nums" />
+          </div>
+          <div>
+            <label id="fFeesLabel" for="fFees" class="block text-[12px] font-medium text-muted mb-1.5">Fees $ (opt)</label>
+            <input id="fFees" type="number" step="any" placeholder="0" value="0"
+              class="w-full bg-elevated border border-borderSubtle focus:border-borderStrong rounded-xl px-3 py-2.5 text-[14px] text-white placeholder-mutedDark focus:outline-none tabular-nums" />
+          </div>
+        </div>
+
+        <!-- Auto-calculated Results Box -->
+        <div class="bg-[#0e1013] border border-borderSubtle rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[12px] font-semibold text-gray-200">Auto-calculated results</span>
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input id="fManualOverride" type="checkbox"
+                class="w-4 h-4 rounded accent-white cursor-pointer" />
+              <span class="text-[12px] text-muted">Manual override</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label id="fNetPnlLabel" for="fNetPnl" class="block text-[11px] text-muted mb-1">Net P&amp;L ($)</label>
+              <input id="fNetPnl" type="number" step="any" readonly
+                class="w-full bg-bg border border-borderSubtle rounded-lg px-2.5 py-2 text-[13px] font-semibold text-white focus:outline-none tabular-nums read-only:opacity-90" />
+            </div>
+            <div>
+              <label for="fReturnPct" class="block text-[11px] text-muted mb-1">Return (%)</label>
+              <input id="fReturnPct" type="number" step="any" readonly
+                class="w-full bg-bg border border-borderSubtle rounded-lg px-2.5 py-2 text-[13px] font-semibold text-white focus:outline-none tabular-nums read-only:opacity-90" />
+            </div>
+            <div>
+              <label for="fRMultiple" class="block text-[11px] text-muted mb-1">R-multiple</label>
+              <input id="fRMultiple" type="number" step="any" readonly
+                class="w-full bg-bg border border-borderSubtle rounded-lg px-2.5 py-2 text-[13px] font-semibold text-white focus:outline-none tabular-nums read-only:opacity-90" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Setup & Followed Plan -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+          <div>
+            <label for="fSetup" class="block text-[12px] font-medium text-muted mb-1.5">Setup</label>
+            <input id="fSetup" type="text" placeholder="Breakout, Pullback..."
+              class="w-full bg-elevated border border-borderSubtle focus:border-borderStrong rounded-xl px-3.5 py-2.5 text-[14px] text-white placeholder-mutedDark focus:outline-none" />
+          </div>
+          <label class="flex items-center gap-2.5 bg-elevated border border-borderSubtle rounded-xl px-3.5 py-2.5 cursor-pointer select-none">
+            <input id="fFollowedPlan" type="checkbox" checked class="w-4 h-4 rounded accent-profit cursor-pointer" />
+            <span class="text-[13px] font-medium text-gray-200">Followed plan</span>
+          </label>
+        </div>
+
+        <!-- Quick Setup Chips -->
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-setup="Breakout" class="setup-chip px-2.5 py-1 rounded-full bg-elevated border border-borderSubtle text-[11px] text-muted hover:text-white transition-colors">Breakout</button>
+          <button type="button" data-setup="Pullback" class="setup-chip px-2.5 py-1 rounded-full bg-elevated border border-borderSubtle text-[11px] text-muted hover:text-white transition-colors">Pullback</button>
+          <button type="button" data-setup="Reversal" class="setup-chip px-2.5 py-1 rounded-full bg-elevated border border-borderSubtle text-[11px] text-muted hover:text-white transition-colors">Reversal</button>
+          <button type="button" data-setup="Scalp" class="setup-chip px-2.5 py-1 rounded-full bg-elevated border border-borderSubtle text-[11px] text-muted hover:text-white transition-colors">Scalp</button>
+          <button type="button" data-setup="Range" class="setup-chip px-2.5 py-1 rounded-full bg-elevated border border-borderSubtle text-[11px] text-muted hover:text-white transition-colors">Range</button>
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <label for="fNotes" class="block text-[12px] font-medium text-muted mb-1.5">Notes</label>
+          <textarea id="fNotes" rows="3" placeholder="Entry trigger, market condition, emotions, lesson..."
+            class="w-full bg-elevated border border-borderSubtle focus:border-borderStrong rounded-xl px-3.5 py-2.5 text-[14px] text-white placeholder-mutedDark focus:outline-none resize-none"></textarea>
+        </div>
+
+        <!-- Form Error Message -->
+        <p id="tradeFormError" class="hidden text-[12px] text-loss font-medium"></p>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-2.5 pt-2">
+          <button id="deleteTradeBtn" type="button"
+            class="hidden px-4 py-2.5 rounded-xl bg-loss/10 hover:bg-loss/20 border border-loss/30 text-loss text-[14px] font-semibold transition-colors">
+            Delete
+          </button>
+          <button id="cancelTradeBtn" type="button"
+            class="flex-1 px-4 py-2.5 rounded-xl bg-elevated hover:bg-surfaceHover border border-borderSubtle text-gray-200 text-[14px] font-medium transition-colors">
+            Cancel
+          </button>
+          <button id="saveTradeBtn" type="submit"
+            class="flex-1 px-4 py-2.5 rounded-xl bg-white hover:bg-gray-100 text-[#090a0c] text-[14px] font-semibold transition-colors">
+            Save trade
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ACCOUNTS MODAL -->
+  <div id="accountsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#14161a] border border-borderStrong rounded-3xl p-5 shadow-2xl animate-modal-in">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-[18px] font-bold text-white">Accounts</h2>
+        <button id="closeAccountsModalBtn" type="button" aria-label="Close accounts modal"
+          class="w-8 h-8 rounded-full hover:bg-surfaceHover flex items-center justify-center text-muted hover:text-white">✕</button>
+      </div>
+      <div id="accountsList" class="space-y-2 mb-4 max-h-56 overflow-y-auto">
+        <!-- Rendered by JS -->
+      </div>
+      <form id="addAccountForm" class="space-y-2.5">
+        <div class="grid grid-cols-5 gap-2">
+          <input id="newAccountName" type="text" required maxlength="30" placeholder="Account name"
+            class="col-span-3 bg-elevated border border-borderSubtle focus:border-borderStrong rounded-xl px-3 py-2 text-[13px] text-white placeholder-mutedDark focus:outline-none" />
+          <input id="newAccountCapital" type="number" step="any" min="0" placeholder="Capital"
+            class="col-span-2 bg-elevated border border-borderSubtle focus:border-borderStrong rounded-xl px-3 py-2 text-[13px] text-white placeholder-mutedDark focus:outline-none tabular-nums" />
+        </div>
+        <button type="submit" class="w-full py-2 rounded-xl bg-white hover:bg-gray-100 text-[#090a0c] text-[13px] font-semibold transition-colors">
+          Add account
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- EDIT CAPITAL MODAL -->
+  <div id="capitalModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#14161a] border border-borderStrong rounded-3xl p-5 shadow-2xl animate-modal-in">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="capitalModalTitle" class="text-[18px] font-bold text-white">Starting Capital</h2>
+        <button id="closeCapitalModalBtn" type="button" aria-label="Close capital modal"
+          class="w-8 h-8 rounded-full hover:bg-surfaceHover flex items-center justify-center text-muted hover:text-white">✕</button>
+      </div>
+      <p id="capitalModalHint" class="text-[12px] text-muted mb-4 leading-relaxed">
+        Set the starting capital for this account.
+      </p>
+      <form id="capitalForm" class="space-y-4">
+        <div>
+          <label id="capitalInputLabel" for="capitalInput" class="block text-[12px] font-medium text-muted mb-1.5">Starting Capital ($)</label>
+          <input id="capitalInput" type="number" step="any" min="0" required placeholder="10000"
+            class="w-full bg-elevated border border-borderSubtle focus:border-borderStrong rounded-xl px-3.5 py-2.5 text-[15px] font-semibold text-white placeholder-mutedDark focus:outline-none tabular-nums" />
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button id="cancelCapitalBtn" type="button"
+            class="flex-1 py-2.5 rounded-xl bg-elevated hover:bg-surfaceHover border border-borderSubtle text-[13px] font-medium text-gray-200">
+            Cancel
+          </button>
+          <button type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-white hover:bg-gray-100 text-[#090a0c] text-[13px] font-semibold">
+            Save capital
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EXPORT MODAL -->
+  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#14161a] border border-borderStrong rounded-3xl p-5 shadow-2xl animate-modal-in">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-[18px] font-bold text-white">Export Journal</h2>
+        <button id="closeExportModalBtn" type="button" aria-label="Close export modal"
+          class="w-8 h-8 rounded-full hover:bg-surfaceHover flex items-center justify-center text-muted hover:text-white">✕</button>
+      </div>
+      <p class="text-[13px] text-muted mb-4">Download a backup of your accounts and logged trades.</p>
+      <div class="space-y-2.5">
+        <button id="exportJsonBtn" type="button"
+          class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-elevated hover:bg-surfaceHover border border-borderSubtle text-left transition-colors">
+          <div>
+            <div class="text-[14px] font-semibold text-white">Export JSON Backup</div>
+            <div class="text-[12px] text-muted">Includes all accounts &amp; trade fields</div>
+          </div>
+          <span class="text-xs font-medium text-profit">.JSON</span>
+        </button>
+        <button id="exportCsvBtn" type="button"
+          class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-elevated hover:bg-surfaceHover border border-borderSubtle text-left transition-colors">
+          <div>
+            <div class="text-[14px] font-semibold text-white">Export Trades CSV</div>
+            <div class="text-[12px] text-muted">Opens cleanly in Excel or Sheets</div>
+          </div>
+          <span class="text-xs font-medium text-gray-300">.CSV</span>
+        </button>
+        <button id="downloadAppBtn" type="button"
+          class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-elevated hover:bg-surfaceHover border border-borderSubtle text-left transition-colors">
+          <div>
+            <div class="text-[14px] font-semibold text-white">Download Website (.html)</div>
+            <div class="text-[12px] text-muted">Open standalone in Chrome, Safari, or any browser</div>
+          </div>
+          <span class="text-xs font-medium text-blue-400">.HTML</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM MODAL -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-[#14161a] border border-borderStrong rounded-3xl p-5 shadow-2xl animate-modal-in">
+      <h3 id="confirmTitle" class="text-[17px] font-bold text-white">Are you sure?</h3>
+      <p id="confirmMessage" class="text-[13px] text-muted mt-1.5 leading-relaxed"></p>
+      <div class="flex items-center gap-2.5 mt-5">
+        <button id="confirmCancelBtn" type="button"
+          class="flex-1 py-2.5 rounded-xl bg-elevated hover:bg-surfaceHover border border-borderSubtle text-[13px] font-medium text-gray-200">
+          Cancel
+        </button>
+        <button id="confirmOkBtn" type="button"
+          class="flex-1 py-2.5 rounded-xl bg-loss hover:bg-loss/90 text-white text-[13px] font-semibold">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUPABASE CLOUD SYNC MODAL -->
+  <div id="syncModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-md max-h-[92vh] overflow-y-auto bg-[#14161a] border border-borderStrong rounded-3xl p-5 sm:p-6 shadow-2xl animate-modal-in space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <h2 class="text-[19px] font-bold text-white tracking-tight">Cloud Sync (Supabase)</h2>
+        </div>
+        <button id="closeSyncModalBtn" type="button" aria-label="Close sync modal"
+          class="w-8 h-8 rounded-full hover:bg-surfaceHover flex items-center justify-center text-muted hover:text-white transition-colors">✕</button>
+      </div>
+
+      <div id="syncStatusBanner" class="px-3.5 py-2.5 rounded-xl bg-elevated border border-borderSubtle text-[12px] text-gray-300 leading-relaxed">
+        Currently saving locally in this browser only. Connect your Supabase project to sync across mobile and laptop.
+      </div>
+
+      <form id="supabaseConfigForm" class="space-y-3">
+        <div>
+          <label for="sbUrlInput" class="block text-[12px] font-medium text-muted mb-1">Supabase Project URL or Project ID</label>
+          <input id="sbUrlInput" type="text" placeholder="https://your-project.supabase.co or project-id"
+            class="w-full bg-elevated border border-borderSubtle focus:border-borderStrong rounded-xl px-3.5 py-2.5 text-[13px] text-white placeholder-mutedDark focus:outline-none" />
+        </div>
+        <div>
+          <label for="sbKeyInput" class="block text-[12px] font-medium text-muted mb-1">Publishable Key (or legacy Anon Key)</label>
+          <input id="sbKeyInput" type="text" autocomplete="off" spellcheck="false" placeholder="sb_publishable_... or eyJ..."
+            class="w-full bg-elevated border border-borderSubtle focus:border-borderStrong rounded-xl px-3.5 py-2.5 text-[13px] text-white placeholder-mutedDark focus:outline-none" />
+        </div>
+        <div>
+          <label for="sbSyncKeyInput" class="block text-[12px] font-medium text-muted mb-1">Sync Key (use a unique secret name on all your devices)</label>
+          <input id="sbSyncKeyInput" type="text" placeholder="my-journal-main-7842"
+            class="w-full bg-elevated border border-borderSubtle focus:border-borderStrong rounded-xl px-3.5 py-2.5 text-[13px] text-white placeholder-mutedDark focus:outline-none" />
+        </div>
+        <label class="flex items-center gap-2.5 pt-0.5 cursor-pointer select-none">
+          <input id="sbAutoSyncCheck" type="checkbox" checked class="w-4 h-4 rounded accent-profit cursor-pointer" />
+          <span class="text-[13px] text-gray-200">Auto-sync on changes &amp; load</span>
+        </label>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="sbSaveConnectBtn" type="submit"
+            class="col-span-2 py-2.5 rounded-xl bg-white hover:bg-gray-100 text-[#090a0c] text-[13px] font-semibold transition-colors">
+            Save &amp; Test Connection
+          </button>
+          <button id="sbPullBtn" type="button"
+            class="py-2 rounded-xl bg-elevated hover:bg-surfaceHover border border-borderSubtle text-[12px] font-medium text-gray-200 transition-colors">
+            ↓ Pull from Cloud
+          </button>
+          <button id="sbPushBtn" type="button"
+            class="py-2 rounded-xl bg-elevated hover:bg-surfaceHover border border-borderSubtle text-[12px] font-medium text-gray-200 transition-colors">
+            ↑ Push to Cloud
+          </button>
+        </div>
+        <button id="sbDisconnectBtn" type="button"
+          class="hidden w-full py-2 rounded-xl bg-loss/10 hover:bg-loss/20 border border-loss/30 text-loss text-[12px] font-medium transition-colors">
+          Disconnect Cloud Sync
+        </button>
+      </form>
+
+      <!-- SQL Setup Steps inside modal -->
+      <div class="pt-2 border-t border-borderSubtle space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[12px] font-semibold text-white">One-time SQL table setup</span>
+          <button id="copySqlBtn" type="button"
+            class="px-2.5 py-1 rounded-lg bg-elevated hover:bg-surfaceHover border border-borderSubtle text-[11px] font-medium text-profit transition-colors">
+            Copy SQL
+          </button>
+        </div>
+        <p class="text-[11px] text-muted leading-relaxed">
+          In Supabase, open <strong class="text-gray-200">SQL Editor</strong> → <strong class="text-gray-200">New query</strong>, paste this SQL, and click <strong class="text-gray-200">Run</strong>:
+        </p>
+        <pre id="supabaseSqlCode" class="bg-[#090a0c] border border-borderSubtle rounded-xl p-3 text-[11px] text-gray-300 overflow-x-auto leading-relaxed select-all">create table if not exists public.journal_sync (
+  sync_key text primary key,
+  payload jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.journal_sync enable row level security;
+
+create policy "Allow anon read write by sync_key"
+  on public.journal_sync
+  for all
+  using (true)
+  with check (true);</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-elevated border border-borderStrong text-[13px] font-medium text-white shadow-xl transition-opacity">
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'my_journal_trading_v1';
+      const SB_CONFIG_KEY = 'my_journal_supabase_cfg_v1';
+      let sbConfig = loadSbConfig();
+      let pushTimer = null;
+
+      function loadSbConfig() {
+        try {
+          const raw = localStorage.getItem(SB_CONFIG_KEY);
+          if (!raw) return { url: '', key: '', syncKey: 'my-journal-main', autoSync: true, lastSynced: null };
+          const parsed = JSON.parse(raw);
+          return {
+            url: (parsed.url || '').replace(/\/+$/, ''),
+            key: parsed.key || '',
+            syncKey: parsed.syncKey || 'my-journal-main',
+            autoSync: parsed.autoSync !== false,
+            lastSynced: parsed.lastSynced || null,
+          };
+        } catch (e) {
+          return { url: '', key: '', syncKey: 'my-journal-main', autoSync: true, lastSynced: null };
+        }
+      }
+
+      function saveSbConfig() {
+        try { localStorage.setItem(SB_CONFIG_KEY, JSON.stringify(sbConfig)); } catch (e) {}
+      }
+
+      function normalizeSbUrl(raw) {
+        const s = String(raw || '').trim().replace(/\/+$/, '');
+        if (!s) return '';
+        if (s.startsWith('http://') || s.startsWith('https://')) return s;
+        // Treat bare alphanumeric string as Supabase Project ID
+        if (/^[a-zA-Z0-9-]+$/.test(s)) return `https://${s}.supabase.co`;
+        return `https://${s}`;
+      }
+
+      function buildSbHeaders(includeJson = false) {
+        const h = { 'apikey': sbConfig.key };
+        // New sb_publishable_ keys are not JWTs; only send Bearer header for legacy eyJ... JWT keys
+        if (sbConfig.key && !sbConfig.key.startsWith('sb_publishable_')) {
+          h['Authorization'] = `Bearer ${sbConfig.key}`;
+        }
+        if (includeJson) {
+          h['Content-Type'] = 'application/json';
+          h['Prefer'] = 'resolution=merge-duplicates,return=minimal';
+        }
+        return h;
+      }
+
+      function isSbConfigured() {
+        return Boolean(sbConfig.url && sbConfig.key && sbConfig.syncKey);
+      }
+
+      function setSyncPill(mode, text) {
+        const dot = document.getElementById('syncDot');
+        const txt = document.getElementById('syncText');
+        if (!dot || !txt) return;
+        const dotColor = mode === 'ok' ? 'bg-profit' : (mode === 'syncing' ? 'bg-blue-400 animate-pulse' : (mode === 'err' ? 'bg-loss' : 'bg-yellow-400'));
+        dot.className = `w-1.5 h-1.5 rounded-full ${dotColor}`;
+        txt.textContent = text;
+      }
+
+      function buildSyncPayload() {
+        return {
+          app: 'My Journal',
+          accounts: state.accounts,
+          trades: state.trades,
+          updatedAt: new Date().toISOString(),
+        };
+      }
+
+      function applyCloudPayload(payload) {
+        if (!payload || typeof payload !== 'object') return false;
+        if (Array.isArray(payload.accounts) && payload.accounts.length > 0) {
+          const list = payload.accounts.map(a => ({
+            ...a,
+            market: a.market === 'indian' ? 'indian' : 'crypto',
+            startingCapital: Number(a.startingCapital) || 0
+          }));
+          if (!list.some(a => a.market === 'crypto')) list.push({ id: 'main', name: 'Main Account', market: 'crypto', startingCapital: 0 });
+          if (!list.some(a => a.market === 'indian')) list.push({ id: 'main_in', name: 'Main Account', market: 'indian', startingCapital: 0 });
+          state.accounts = list;
+        }
+        if (Array.isArray(payload.trades)) {
+          state.trades = payload.trades.map(t => ({
+            ...t,
+            market: t.market === 'indian' ? 'indian' : 'crypto'
+          }));
+        }
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            activeMarket: state.activeMarket,
+            accounts: state.accounts,
+            trades: state.trades,
+            selectedAccount: state.selectedAccount,
+            timeframe: state.timeframe,
+            customFrom: state.customFrom,
+            customTo: state.customTo,
+            privacy: state.privacy,
+          }));
+        } catch (e) {}
+        return true;
+      }
+
+      function updateSyncBanner(msg, type = 'neutral') {
+        const el = document.getElementById('syncStatusBanner');
+        if (!el) return;
+        const cls = type === 'ok'
+          ? 'bg-profit/10 border-profit/30 text-profit'
+          : (type === 'err' ? 'bg-loss/10 border-loss/30 text-loss' : 'bg-elevated border-borderSubtle text-gray-300');
+        el.className = `px-3.5 py-2.5 rounded-xl border text-[12px] leading-relaxed ${cls}`;
+        el.textContent = msg;
+      }
+
+      async function pushToSupabase(silent = false) {
+        if (!isSbConfigured()) return false;
+        setSyncPill('syncing', 'Syncing...');
+        try {
+          const res = await fetch(`${sbConfig.url}/rest/v1/journal_sync?on_conflict=sync_key`, {
+            method: 'POST',
+            headers: buildSbHeaders(true),
+            body: JSON.stringify({
+              sync_key: sbConfig.syncKey,
+              payload: buildSyncPayload(),
+              updated_at: new Date().toISOString(),
+            }),
+          });
+          if (!res.ok) {
+            const errTxt = await res.text();
+            throw new Error(`HTTP ${res.status}: ${errTxt.slice(0, 120)}`);
+          }
+          sbConfig.lastSynced = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          saveSbConfig();
+          setSyncPill('ok', 'Cloud synced');
+          updateSyncBanner(`Connected & synced to Supabase at ${sbConfig.lastSynced} (${state.trades.length} trade${state.trades.length === 1 ? '' : 's'}).`, 'ok');
+          if (!silent) showToast('Pushed to Supabase cloud');
+          return true;
+        } catch (err) {
+          setSyncPill('err', 'Sync error');
+          updateSyncBanner(`Could not push to Supabase: ${err.message || 'Check URL, anon key, and SQL table policy.'}`, 'err');
+          if (!silent) showToast('Cloud push failed', true);
+          return false;
+        }
+      }
+
+      async function pullFromSupabase(silent = false) {
+        if (!isSbConfigured()) return false;
+        setSyncPill('syncing', 'Pulling...');
+        try {
+          const res = await fetch(`${sbConfig.url}/rest/v1/journal_sync?sync_key=eq.${encodeURIComponent(sbConfig.syncKey)}&select=payload,updated_at`, {
+            method: 'GET',
+            headers: buildSbHeaders(false),
+          });
+          if (!res.ok) {
+            const errTxt = await res.text();
+            throw new Error(`HTTP ${res.status}: ${errTxt.slice(0, 120)}`);
+          }
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
+            applyCloudPayload(rows[0].payload);
+            render();
+            sbConfig.lastSynced = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            saveSbConfig();
+            setSyncPill('ok', 'Cloud synced');
+            updateSyncBanner(`Pulled latest data from Supabase at ${sbConfig.lastSynced} (${state.trades.length} trade${state.trades.length === 1 ? '' : 's'}).`, 'ok');
+            if (!silent) showToast('Pulled latest trades from cloud');
+            return true;
+          } else {
+            setSyncPill('ok', 'Cloud ready');
+            updateSyncBanner('Connected to Supabase! No cloud record found for this Sync Key yet. Tap "Push to Cloud" to upload your current journal.', 'ok');
+            if (!silent) showToast('Connected — ready to push data');
+            return true;
+          }
+        } catch (err) {
+          setSyncPill('err', 'Sync error');
+          updateSyncBanner(`Could not connect to Supabase: ${err.message || 'Check URL, anon key, and SQL table.'}`, 'err');
+          if (!silent) showToast('Cloud pull failed', true);
+          return false;
+        }
+      }
+
+      function scheduleAutoPush() {
+        if (!isSbConfigured() || !sbConfig.autoSync) return;
+        clearTimeout(pushTimer);
+        pushTimer = setTimeout(() => { pushToSupabase(true); }, 650);
+      }
+
+      // Default reference anchor uses real local date
+      const now = new Date();
+      const defaultToStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const defaultFromDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29);
+      const defaultFromStr = `${defaultFromDate.getFullYear()}-${String(defaultFromDate.getMonth() + 1).padStart(2, '0')}-${String(defaultFromDate.getDate()).padStart(2, '0')}`;
+
+      const defaultAccounts = [
+        { id: 'main', name: 'Main Account', market: 'crypto', startingCapital: 0 },
+        { id: 'main_in', name: 'Main Account', market: 'indian', startingCapital: 0 },
+      ];
+
+      const defaultState = {
+        activeMarket: 'crypto',
+        accounts: defaultAccounts,
+        trades: [],
+        selectedAccount: 'main',
+        timeframe: 'today',
+        customFrom: defaultFromStr,
+        customTo: defaultToStr,
+        customOpen: false,
+        privacy: false,
+        activeTab: 'trades',
+        search: '',
+        sortBy: 'date',
+        sortDir: 'desc',
+        calYear: now.getFullYear(),
+        calMonth: now.getMonth(), // 0-indexed
+        selectedDate: null, // 'YYYY-MM-DD'
+      };
+
+      let state = loadState();
+      let confirmCallback = null;
+      let toastTimer = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...defaultState };
+          const parsed = JSON.parse(raw);
+          return {
+            ...defaultState,
+            ...parsed,
+            activeMarket: parsed.activeMarket === 'indian' ? 'indian' : 'crypto',
+            accounts: (() => {
+              const list = Array.isArray(parsed.accounts) && parsed.accounts.length > 0
+                ? parsed.accounts.map(a => ({ ...a, market: a.market === 'indian' ? 'indian' : 'crypto', startingCapital: Number(a.startingCapital) || 0 }))
+                : [...defaultAccounts];
+              if (!list.some(a => a.market === 'crypto')) list.push({ id: 'main', name: 'Main Account', market: 'crypto', startingCapital: 0 });
+              if (!list.some(a => a.market === 'indian')) list.push({ id: 'main_in', name: 'Main Account', market: 'indian', startingCapital: 0 });
+              return list;
+            })(),
+            trades: Array.isArray(parsed.trades)
+              ? parsed.trades.map(t => ({ ...t, market: t.market === 'indian' ? 'indian' : 'crypto' }))
+              : [],
+            timeframe: parsed.timeframe === 'all' ? 'custom' : (parsed.timeframe || 'today'),
+            customFrom: parsed.customFrom || defaultFromStr,
+            customTo: parsed.customTo || defaultToStr,
+            customOpen: false,
+            selectedDate: null,
+          };
+        } catch (e) {
+          return { ...defaultState };
+        }
+      }
+
+      function saveState() {
+        const dot = document.getElementById('syncDot');
+        const txt = document.getElementById('syncText');
+        try {
+          const toSave = {
+            activeMarket: state.activeMarket,
+            accounts: state.accounts,
+            trades: state.trades,
+            selectedAccount: state.selectedAccount,
+            timeframe: state.timeframe,
+            customFrom: state.customFrom,
+            customTo: state.customTo,
+            privacy: state.privacy,
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+          if (isSbConfigured()) {
+            scheduleAutoPush();
+          } else if (dot && txt) {
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-profit';
+            txt.textContent = 'Synced';
+          }
+        } catch (e) {
+          if (dot && txt) {
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-yellow-400';
+            txt.textContent = 'Memory only';
+          }
+        }
+      }
+
+      function showToast(msg, isError = false) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.className = `fixed top-16 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full border text-[13px] font-medium shadow-xl animate-fade-in ${
+          isError
+            ? 'bg-[#2a1216] border-loss/40 text-loss'
+            : 'bg-elevated border-borderStrong text-white'
+        }`;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('hidden');
+        }, 2600);
+      }
+
+      function openConfirm(title, message, okLabel, onOk) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        document.getElementById('confirmOkBtn').textContent = okLabel || 'Confirm';
+        confirmCallback = onOk;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        confirmCallback = null;
+        document.getElementById('confirmModal').classList.add('hidden');
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getCurrencySymbol() {
+        return state.activeMarket === 'indian' ? '₹' : '$';
+      }
+
+      function getMarketAccounts() {
+        return state.accounts.filter(a => (a.market || 'crypto') === state.activeMarket);
+      }
+
+      function getBaseCapital() {
+        const mAccs = getMarketAccounts();
+        if (state.selectedAccount === 'all') {
+          return mAccs.reduce((sum, a) => sum + (Number(a.startingCapital) || 0), 0);
+        }
+        const acc = mAccs.find(a => a.id === state.selectedAccount);
+        return acc ? (Number(acc.startingCapital) || 0) : 0;
+      }
+
+      function getMonthCapitalSummary(allClosed, year, month) {
+        const base = getBaseCapital();
+        const monthStart = new Date(year, month, 1, 0, 0, 0, 0);
+        const monthEnd = new Date(year, month + 1, 0, 23, 59, 59, 999);
+        let priorPnl = 0;
+        let monthPnl = 0;
+        for (const t of allClosed) {
+          const dt = parseTradeDate(t);
+          const pnl = Number(t.netPnl) || 0;
+          if (dt < monthStart) priorPnl += pnl;
+          else if (dt <= monthEnd) monthPnl += pnl;
+        }
+        const opening = base + priorPnl;
+        const closing = opening + monthPnl;
+        const roi = opening > 0 ? (monthPnl / opening) * 100 : 0;
+        return { base, priorPnl, monthPnl, opening, closing, roi };
+      }
+
+      function renderCapitalCard(allClosed) {
+        const base = getBaseCapital();
+        const totalPnl = allClosed.reduce((sum, t) => sum + (Number(t.netPnl) || 0), 0);
+        const current = base + totalPnl;
+        const roi = base > 0 ? (totalPnl / base) * 100 : 0;
+
+        document.getElementById('capOpenVal').textContent = fmtMoney(base);
+        const curEl = document.getElementById('capCurrentVal');
+        curEl.textContent = fmtMoney(current);
+        curEl.className = `text-[16px] sm:text-[18px] font-bold tabular-nums mt-0.5 truncate ${
+          totalPnl < -0.004 ? 'text-loss' : 'text-profit'
+        }`;
+
+        const roiEl = document.getElementById('capitalRoiBadge');
+        if (base > 0) {
+          const sign = roi >= 0 ? '+' : '';
+          roiEl.textContent = `${sign}${roi.toFixed(2)}% ROI`;
+          roiEl.className = `px-2 py-0.5 rounded-full border text-[11px] font-medium tabular-nums ${
+            roi >= 0
+              ? 'bg-profit/10 text-profit border-profit/20'
+              : 'bg-loss/10 text-loss border-loss/20'
+          }`;
+        } else {
+          roiEl.textContent = 'Set capital';
+          roiEl.className = 'px-2 py-0.5 rounded-full bg-elevated border border-borderSubtle text-[11px] font-medium text-muted tabular-nums';
+        }
+      }
+
+      function fmtMoney(val, showSign = false) {
+        const sym = getCurrencySymbol();
+        if (state.privacy) return `${sym}••••`;
+        const num = Number(val) || 0;
+        const locale = state.activeMarket === 'indian' ? 'en-IN' : 'en-US';
+        const absStr = Math.abs(num).toLocaleString(locale, {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+        if (num < -0.004) return `-${sym}${absStr}`;
+        if (showSign && num > 0.004) return `+${sym}${absStr}`;
+        return `${sym}${absStr}`;
+      }
+
+      function fmtCompactMoney(val) {
+        if (state.privacy) return '••';
+        const sym = getCurrencySymbol();
+        const num = Number(val) || 0;
+        const abs = Math.abs(num);
+        let s;
+        if (state.activeMarket === 'indian' && abs >= 100000) {
+          s = (abs / 100000).toFixed(abs >= 1000000 ? 0 : 1) + 'L';
+        } else if (abs >= 1000) {
+          s = (abs / 1000).toFixed(abs >= 10000 ? 0 : 1) + 'k';
+        } else {
+          s = abs % 1 === 0 ? String(abs) : abs.toFixed(0);
+        }
+        return num < 0 ? `-${sym}${s}` : `${sym}${s}`;
+      }
+
+      function toDateKey(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function toDatetimeLocalValue(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${y}-${m}-${day}T${hh}:${mm}`;
+      }
+
+      function parseTradeDate(t) {
+        const d = new Date(t.dateTime);
+        return isNaN(d.getTime()) ? new Date() : d;
+      }
+
+      function getAccountName(id) {
+        const found = state.accounts.find(a => a.id === id);
+        return found ? found.name : 'Main Account';
+      }
+
+      function startOfDay(d) {
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      }
+
+      // Monday-start week
+      function startOfWeek(d) {
+        const sd = startOfDay(d);
+        const day = (sd.getDay() + 6) % 7; // Mon=0..Sun=6
+        sd.setDate(sd.getDate() - day);
+        return sd;
+      }
+
+      function getPeriodRanges(tf) {
+        const today = new Date();
+        const t0 = startOfDay(today);
+        if (tf === 'today') {
+          const prev = new Date(t0);
+          prev.setDate(prev.getDate() - 1);
+          return {
+            label: 'Today · net P&L',
+            shortLabel: 'Today',
+            prevLabel: 'yesterday',
+            start: t0,
+            end: new Date(t0.getTime() + 86400000 - 1),
+            prevStart: prev,
+            prevEnd: new Date(t0.getTime() - 1),
+          };
+        }
+        if (tf === 'week') {
+          const ws = startOfWeek(today);
+          const we = new Date(ws);
+          we.setDate(we.getDate() + 7);
+          const pws = new Date(ws);
+          pws.setDate(pws.getDate() - 7);
+          return {
+            label: 'This week · net P&L',
+            shortLabel: 'This week',
+            prevLabel: 'last week',
+            start: ws,
+            end: new Date(we.getTime() - 1),
+            prevStart: pws,
+            prevEnd: new Date(ws.getTime() - 1),
+          };
+        }
+        if (tf === 'month') {
+          const ms = new Date(today.getFullYear(), today.getMonth(), 1);
+          const me = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+          const pms = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+          return {
+            label: 'This month · net P&L',
+            shortLabel: 'This month',
+            prevLabel: 'last month',
+            start: ms,
+            end: new Date(me.getTime() - 1),
+            prevStart: pms,
+            prevEnd: new Date(ms.getTime() - 1),
+          };
+        }
+        if (tf === 'year') {
+          const ys = new Date(today.getFullYear(), 0, 1);
+          const ye = new Date(today.getFullYear() + 1, 0, 1);
+          const pys = new Date(today.getFullYear() - 1, 0, 1);
+          return {
+            label: 'This year · net P&L',
+            shortLabel: 'This year',
+            prevLabel: 'last year',
+            start: ys,
+            end: new Date(ye.getTime() - 1),
+            prevStart: pys,
+            prevEnd: new Date(ys.getTime() - 1),
+          };
+        }
+        const parseLocalDate = (s, endOfDay = false) => {
+          const [yy, mm, dd] = String(s || '').split('-').map(Number);
+          if (!yy || !mm || !dd) return new Date();
+          return endOfDay ? new Date(yy, mm - 1, dd, 23, 59, 59, 999) : new Date(yy, mm - 1, dd, 0, 0, 0, 0);
+        };
+        const fmtShort = (d) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+        let sDate = parseLocalDate(state.customFrom || defaultFromStr, false);
+        let eDate = parseLocalDate(state.customTo || defaultToStr, true);
+        if (sDate > eDate) {
+          const tmp = sDate;
+          sDate = startOfDay(eDate);
+          eDate = new Date(tmp.getFullYear(), tmp.getMonth(), tmp.getDate(), 23, 59, 59, 999);
+        }
+        const spanMs = Math.max(eDate.getTime() - sDate.getTime(), 86400000 - 1);
+        const pEnd = new Date(sDate.getTime() - 1);
+        const pStart = new Date(pEnd.getTime() - spanMs);
+        const rangeLabel = `${fmtShort(sDate)} – ${fmtShort(eDate)}`;
+        return {
+          label: `${rangeLabel} · net P&L`,
+          shortLabel: 'Custom',
+          prevLabel: 'prev period',
+          start: sDate,
+          end: eDate,
+          prevStart: pStart,
+          prevEnd: pEnd,
+        };
+      }
+
+      function getAccountTrades() {
+        const marketTrades = state.trades.filter(t => (t.market || 'crypto') === state.activeMarket);
+        if (state.selectedAccount === 'all') return marketTrades;
+        return marketTrades.filter(t => t.accountId === state.selectedAccount);
+      }
+
+      function filterByRange(trades, start, end) {
+        if (!start || !end) return trades;
+        return trades.filter(t => {
+          const dt = parseTradeDate(t);
+          return dt >= start && dt <= end;
+        });
+      }
+
+      function computeMetrics(closedTrades) {
+        const sorted = [...closedTrades].sort((a, b) => parseTradeDate(a) - parseTradeDate(b));
+        const total = sorted.length;
+        let netPnl = 0;
+        let grossWin = 0;
+        let grossLoss = 0;
+        let won = 0;
+        let lost = 0;
+        let be = 0;
+        let followed = 0;
+
+        let running = 0;
+        let peak = 0;
+        let maxDrawdown = 0;
+        let curLoseStreak = 0;
+        let maxLoseStreak = 0;
+
+        const equityPoints = [];
+
+        for (const t of sorted) {
+          const pnl = Number(t.netPnl) || 0;
+          netPnl += pnl;
+          running += pnl;
+          if (running > peak) peak = running;
+          const dd = peak - running;
+          if (dd > maxDrawdown) maxDrawdown = dd;
+
+          equityPoints.push({
+            date: parseTradeDate(t),
+            symbol: t.symbol,
+            pnl,
+            equity: running,
+          });
+
+          if (pnl > 0.004) {
+            won++;
+            grossWin += pnl;
+            curLoseStreak = 0;
+          } else if (pnl < -0.004) {
+            lost++;
+            grossLoss += Math.abs(pnl);
+            curLoseStreak++;
+            if (curLoseStreak > maxLoseStreak) maxLoseStreak = curLoseStreak;
+          } else {
+            be++;
+          }
+
+          if (t.followedPlan) followed++;
+        }
+
+        const winRate = won + lost > 0 ? (won / (won + lost)) * 100 : 0;
+        const avgWin = won > 0 ? grossWin / won : 0;
+        const avgLoss = lost > 0 ? grossLoss / lost : 0;
+        const payoff = avgLoss > 0 ? avgWin / avgLoss : 0;
+        const profitFactor = grossLoss > 0 ? grossWin / grossLoss : (grossWin > 0 ? Infinity : 0);
+        const discipline = total > 0 ? Math.round((followed / total) * 100) : 0;
+        const avgPerTrade = total > 0 ? netPnl / total : 0;
+
+        return {
+          total, netPnl, grossWin, grossLoss, won, lost, be,
+          winRate, avgWin, avgLoss, payoff, profitFactor,
+          discipline, avgPerTrade, maxDrawdown, maxLoseStreak, equityPoints
+        };
+      }
+
+      // --- Render functions ---
+      function renderMarketTabs() {
+        const cryptoCount = state.trades.filter(t => (t.market || 'crypto') === 'crypto').length;
+        const indianCount = state.trades.filter(t => t.market === 'indian').length;
+        document.getElementById('marketCountCrypto').textContent = String(cryptoCount);
+        document.getElementById('marketCountIndian').textContent = String(indianCount);
+
+        document.querySelectorAll('.market-tab-btn').forEach(btn => {
+          const active = btn.dataset.market === state.activeMarket;
+          btn.className = `market-tab-btn py-2 px-3 rounded-xl text-[13px] sm:text-[14px] font-semibold transition-all flex items-center justify-center gap-2 ${
+            active
+              ? 'bg-[#262a31] text-white shadow-sm'
+              : 'text-muted hover:text-gray-200'
+          }`;
+        });
+
+        // Update modal currency labels & symbol suggestions
+        const sym = getCurrencySymbol();
+        document.getElementById('fRiskLabel').textContent = `Risk ${sym} (opt)`;
+        document.getElementById('fFeesLabel').textContent = `Fees ${sym} (opt)`;
+        document.getElementById('fNetPnlLabel').textContent = `Net P&L (${sym})`;
+        const symInput = document.getElementById('fSymbol');
+        const datalist = document.getElementById('symbolSuggestions');
+        const indianIndices = [
+          'NIFTY', 'NIFTY 50', 'BANKNIFTY', 'FINNIFTY', 'MIDCPNIFTY', 'NIFTYNEXT50',
+          'NIFTY100', 'NIFTY500', 'NIFTYIT', 'NIFTYAUTO', 'NIFTYPHARMA', 'NIFTYMETAL',
+          'NIFTYFMCG', 'NIFTYPSUBANK', 'NIFTYENERGY', 'NIFTYREALTY', 'INDIAVIX',
+          'SENSEX', 'BANKEX'
+        ];
+        const nifty50Stocks = [
+          'ADANIENT', 'ADANIPORTS', 'APOLLOHOSP', 'ASIANPAINT', 'AXISBANK',
+          'BAJAJ-AUTO', 'BAJFINANCE', 'BAJAJFINSV', 'BEL', 'BHARTIARTL',
+          'BSE', 'CIPLA', 'COALINDIA', 'DRREDDY', 'EICHERMOT',
+          'ETERNAL', 'GRASIM', 'HCLTECH', 'HDFCBANK', 'HDFCLIFE',
+          'HINDALCO', 'HINDUNILVR', 'ICICIBANK', 'INDIGO', 'INFY',
+          'ITC', 'JIOFIN', 'JSWSTEEL', 'KOTAKBANK', 'LT',
+          'M&M', 'MARUTI', 'MAXHEALTH', 'NESTLEIND', 'NTPC',
+          'ONGC', 'POWERGRID', 'RELIANCE', 'SBILIFE', 'SHRIRAMFIN',
+          'SBIN', 'SUNPHARMA', 'TCS', 'TATACONSUM', 'TMPV',
+          'TATASTEEL', 'TECHM', 'TITAN', 'TRENT', 'ULTRACEMCO'
+        ];
+        const cryptoSymbols = [
+          'BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'BNBUSDT', 'XRPUSDT', 'DOGEUSDT',
+          'ADAUSDT', 'AVAXUSDT', 'LINKUSDT', 'SUIUSDT', 'TRXUSDT', 'DOTUSDT',
+          'TONUSDT', 'LTCUSDT', 'BCHUSDT', 'NEARUSDT', 'APTUSDT', 'ARBUSDT',
+          'OPUSDT', 'POLUSDT', 'INJUSDT', 'RENDERUSDT', 'FETUSDT', 'PEPEUSDT',
+          'SHIBUSDT', 'WIFUSDT', 'BONKUSDT', 'AAVEUSDT', 'UNIUSDT', 'ATOMUSDT',
+          'ETCUSDT', 'FILUSDT', 'ICPUSDT', 'HBARUSDT', 'SEIUSDT', 'XLMUSDT',
+          'TAOUSDT', 'JUPUSDT', 'PENDLEUSDT', 'ENAUSDT', 'WLDUSDT', 'TIAUSDT',
+          'STXUSDT', 'XAUUSD', 'BTCUSD', 'ETHUSD', 'SOLUSD'
+        ];
+
+        if (state.activeMarket === 'indian') {
+          symInput.placeholder = 'NIFTY';
+          document.getElementById('fEntry').placeholder = '24200';
+          document.getElementById('fExit').placeholder = '24350';
+          document.getElementById('fStopLoss').placeholder = '24120';
+          datalist.innerHTML = [
+            ...indianIndices.map(s => `<option value="${s}">Index</option>`),
+            ...nifty50Stocks.map(s => `<option value="${s}">Nifty 50</option>`)
+          ].join('');
+        } else {
+          symInput.placeholder = 'BTCUSDT';
+          document.getElementById('fEntry').placeholder = '94200';
+          document.getElementById('fExit').placeholder = '94500';
+          document.getElementById('fStopLoss').placeholder = '94000';
+          datalist.innerHTML = cryptoSymbols
+            .map(s => `<option value="${s}">Crypto</option>`).join('');
+        }
+      }
+
+      function renderAccountSelectors() {
+        renderMarketTabs();
+        const marketAccounts = getMarketAccounts();
+        const sel = document.getElementById('accountSelect');
+        const prev = state.selectedAccount;
+        sel.innerHTML = `<option value="all" class="bg-surface text-white">All accounts</option>` +
+          marketAccounts.map(a => `<option value="${escapeHtml(a.id)}" class="bg-surface text-white">${escapeHtml(a.name)}</option>`).join('');
+        sel.value = marketAccounts.some(a => a.id === prev) || prev === 'all' ? prev : marketAccounts[0].id;
+        state.selectedAccount = sel.value;
+
+        const fAcc = document.getElementById('fAccount');
+        const fPrev = fAcc.value;
+        fAcc.innerHTML = marketAccounts.map(a => `<option value="${escapeHtml(a.id)}" class="bg-surface text-white">${escapeHtml(a.name)}</option>`).join('');
+        if (marketAccounts.some(a => a.id === fPrev)) {
+          fAcc.value = fPrev;
+        }
+      }
+
+      function renderTimeframeBar() {
+        document.querySelectorAll('.tf-btn').forEach(btn => {
+          const active = btn.dataset.tf === state.timeframe;
+          btn.className = `tf-btn py-1.5 rounded-full text-[13px] font-medium transition-all ${
+            active
+              ? 'bg-[#262a31] text-white shadow-sm'
+              : 'text-muted hover:text-gray-200'
+          }`;
+        });
+        const card = document.getElementById('customRangeCard');
+        if (card) {
+          card.classList.toggle('hidden', !state.customOpen);
+          document.getElementById('customFromInput').value = state.customFrom || defaultFromStr;
+          document.getElementById('customToInput').value = state.customTo || defaultToStr;
+        }
+      }
+
+      function renderHeroAndKpis(metrics, prevMetrics, range) {
+        document.getElementById('heroLabel').textContent = range.label;
+        const heroPnlEl = document.getElementById('heroPnl');
+        heroPnlEl.textContent = fmtMoney(metrics.netPnl, false);
+        heroPnlEl.className = `text-[42px] sm:text-5xl font-bold tracking-tight tabular-nums leading-tight mt-1 ${
+          metrics.netPnl < -0.004 ? 'text-loss' : 'text-profit'
+        }`;
+
+        const deltaBadge = document.getElementById('heroDeltaBadge');
+        if (range.prevStart) {
+          const delta = metrics.netPnl - prevMetrics.netPnl;
+          const isUp = delta >= 0;
+          deltaBadge.classList.remove('hidden');
+          deltaBadge.textContent = `${isUp ? '▲' : '▼'} ${fmtMoney(Math.abs(delta), false)} vs ${range.prevLabel}`;
+          deltaBadge.className = `inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[12px] font-medium tabular-nums ${
+            isUp
+              ? 'bg-profit/10 text-profit border-profit/20'
+              : 'bg-loss/10 text-loss border-loss/20'
+          }`;
+        } else {
+          deltaBadge.classList.add('hidden');
+        }
+
+        document.getElementById('heroDisciplineBadge').textContent = `Discipline ${metrics.discipline}%`;
+        document.getElementById('heroSubtitle').textContent = `${metrics.total} trade${metrics.total === 1 ? '' : 's'} · ${fmtMoney(metrics.avgPerTrade, false)} per trade`;
+
+        // Win rate ring
+        const circ = 2 * Math.PI * 32; // ~201.06
+        const decided = metrics.won + metrics.lost;
+        const winRatio = decided > 0 ? metrics.won / decided : 0;
+        const ringWin = document.getElementById('winRateRingWin');
+        const ringLoss = document.getElementById('winRateRingLoss');
+        if (decided === 0) {
+          ringLoss.style.strokeDashoffset = '0';
+          ringWin.style.strokeDashoffset = String(circ);
+        } else {
+          ringLoss.style.strokeDashoffset = '0';
+          ringWin.style.strokeDashoffset = String(circ * (1 - winRatio));
+        }
+        document.getElementById('winRatePct').textContent = `${Math.round(metrics.winRate)}%`;
+        document.getElementById('wonCount').textContent = `${metrics.won} won`;
+        document.getElementById('lostCount').textContent = `${metrics.lost} lost`;
+        const beWrap = document.getElementById('beCountWrap');
+        if (metrics.be > 0) {
+          beWrap.classList.remove('hidden');
+          document.getElementById('beCount').textContent = `${metrics.be} BE`;
+        } else {
+          beWrap.classList.add('hidden');
+        }
+
+        // Profit factor
+        const pfEl = document.getElementById('profitFactorVal');
+        if (metrics.profitFactor === Infinity) {
+          pfEl.textContent = '∞';
+          pfEl.className = 'text-[28px] sm:text-[30px] font-bold text-profit tabular-nums leading-none';
+        } else {
+          pfEl.textContent = metrics.profitFactor.toFixed(2);
+          pfEl.className = `text-[28px] sm:text-[30px] font-bold tabular-nums leading-none ${
+            metrics.profitFactor >= 1 ? 'text-profit' : 'text-loss'
+          }`;
+        }
+        const totalGross = metrics.grossWin + metrics.grossLoss;
+        document.getElementById('pfBarWin').style.width = totalGross > 0 ? `${(metrics.grossWin / totalGross) * 100}%` : '0%';
+        document.getElementById('pfBarLoss').style.width = totalGross > 0 ? `${(metrics.grossLoss / totalGross) * 100}%` : '0%';
+        document.getElementById('pfSubtext').textContent = `Won ${fmtMoney(metrics.grossWin)} · lost ${fmtMoney(metrics.grossLoss)}`;
+
+        // Avg win vs loss
+        const maxAvg = Math.max(metrics.avgWin, metrics.avgLoss, 1);
+        document.getElementById('avgWinBar').style.width = metrics.avgWin > 0 ? `${(metrics.avgWin / maxAvg) * 100}%` : '0%';
+        document.getElementById('avgLossBar').style.width = metrics.avgLoss > 0 ? `${(metrics.avgLoss / maxAvg) * 100}%` : '0%';
+        document.getElementById('avgWinVal').textContent = fmtMoney(metrics.avgWin);
+        document.getElementById('avgLossVal').textContent = fmtMoney(metrics.avgLoss);
+        document.getElementById('payoffText').textContent = `Payoff ${metrics.payoff.toFixed(2)}`;
+
+        // Max drawdown
+        document.getElementById('maxDdVal').textContent = fmtMoney(metrics.maxDrawdown);
+        document.getElementById('losingStreakText').textContent = `Max losing run: ${metrics.maxLoseStreak}`;
+      }
+
+      function renderWeeklyBars(allClosed) {
+        const ws = startOfWeek(new Date());
+        const todayKey = toDateKey(new Date());
+        const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const days = [];
+        let weekTotal = 0;
+
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(ws);
+          d.setDate(ws.getDate() + i);
+          const key = toDateKey(d);
+          const dayTrades = allClosed.filter(t => toDateKey(parseTradeDate(t)) === key);
+          const pnl = dayTrades.reduce((sum, t) => sum + (Number(t.netPnl) || 0), 0);
+          weekTotal += pnl;
+          days.push({ name: dayNames[i], num: d.getDate(), key, pnl, count: dayTrades.length, isToday: key === todayKey });
+        }
+
+        const totalEl = document.getElementById('weekTotalVal');
+        totalEl.textContent = fmtMoney(weekTotal);
+        totalEl.className = `text-[15px] font-semibold tabular-nums ${weekTotal < -0.004 ? 'text-loss' : 'text-profit'}`;
+
+        const maxAbs = Math.max(...days.map(d => Math.abs(d.pnl)), 1);
+        const container = document.getElementById('weeklyBars');
+        container.innerHTML = days.map(d => {
+          const hasData = d.count > 0 && Math.abs(d.pnl) > 0.004;
+          const pct = hasData ? Math.max((Math.abs(d.pnl) / maxAbs) * 48, 8) : 0;
+          const isSelected = state.selectedDate === d.key;
+          return `
+            <button type="button" data-date="${d.key}" title="${d.name} ${d.num}: ${fmtMoney(d.pnl, true)} (${d.count} trade${d.count === 1 ? '' : 's'})"
+              class="week-bar-btn group flex flex-col items-center gap-2 focus:outline-none">
+              <div class="relative w-full h-36 sm:h-40 rounded-xl bg-[#0e1013] border ${isSelected ? 'border-white' : 'border-transparent group-hover:border-borderStrong'} overflow-hidden transition-colors">
+                <div class="absolute left-0 right-0 top-1/2 h-px bg-borderSubtle"></div>
+                ${d.pnl > 0.004 ? `<div class="absolute left-1 right-1 bottom-1/2 rounded-t-lg bg-profit transition-all duration-500" style="height:${pct}%"></div>` : ''}
+                ${d.pnl < -0.004 ? `<div class="absolute left-1 right-1 top-1/2 rounded-b-lg bg-loss transition-all duration-500" style="height:${pct}%"></div>` : ''}
+              </div>
+              <div class="text-center leading-tight">
+                <div class="text-[11px] font-medium ${d.isToday ? 'text-white' : 'text-muted'}">${d.name}</div>
+                <div class="text-[12px] font-semibold mt-0.5 tabular-nums ${d.isToday ? 'text-white' : 'text-mutedDark'}">${d.num}</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.week-bar-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const dk = btn.dataset.date;
+            state.selectedDate = state.selectedDate === dk ? null : dk;
+            state.activeTab = 'trades';
+            render();
+            if (state.selectedDate) {
+              document.getElementById('journalBottomSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          });
+        });
+      }
+
+      function renderEquityCurve(metrics, range) {
+        document.getElementById('equityPeriodLabel').textContent = range.shortLabel;
+        const valEl = document.getElementById('equityTotalVal');
+        valEl.textContent = fmtMoney(metrics.netPnl);
+        valEl.className = `text-[15px] font-semibold tabular-nums ${metrics.netPnl < -0.004 ? 'text-loss' : 'text-profit'}`;
+
+        const svg = document.getElementById('equitySvg');
+        const tooltip = document.getElementById('equityTooltip');
+        tooltip.classList.add('hidden');
+
+        const W = 400;
+        const H = 180;
+        const padTop = 18;
+        const padBottom = 18;
+        const usableH = H - padTop - padBottom;
+
+        const pts = metrics.equityPoints;
+        if (pts.length === 0) {
+          svg.innerHTML = `
+            <line x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}" stroke="#2f343d" stroke-width="1.2" stroke-dasharray="4 4" />
+            <text x="${W / 2}" y="${H / 2 - 12}" fill="#5b626e" font-size="12" text-anchor="middle" font-family="Inter, sans-serif">Log closed trades to see equity curve</text>
+          `;
+          return;
+        }
+
+        const series = [{ equity: 0, symbol: 'Start', pnl: 0, date: pts[0].date }, ...pts];
+        const minVal = Math.min(0, ...series.map(p => p.equity));
+        const maxVal = Math.max(0, ...series.map(p => p.equity));
+        const span = Math.max(maxVal - minVal, 1);
+
+        const xOf = i => (i / Math.max(series.length - 1, 1)) * (W - 16) + 8;
+        const yOf = v => padTop + (1 - (v - minVal) / span) * usableH;
+
+        const zeroY = yOf(0);
+        const lineColor = metrics.netPnl >= 0 ? '#10d884' : '#f6465d';
+        const gradId = metrics.netPnl >= 0 ? 'eqGradPos' : 'eqGradNeg';
+
+        const pathD = series.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xOf(i).toFixed(1)} ${yOf(p.equity).toFixed(1)}`).join(' ');
+        const areaD = `${pathD} L ${xOf(series.length - 1).toFixed(1)} ${zeroY.toFixed(1)} L ${xOf(0).toFixed(1)} ${zeroY.toFixed(1)} Z`;
+
+        svg.innerHTML = `
+          <defs>
+            <linearGradient id="eqGradPos" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#10d884" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#10d884" stop-opacity="0.01" />
+            </linearGradient>
+            <linearGradient id="eqGradNeg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f6465d" stop-opacity="0.01" />
+              <stop offset="100%" stop-color="#f6465d" stop-opacity="0.28" />
+            </linearGradient>
+          </defs>
+          <line x1="0" y1="${zeroY.toFixed(1)}" x2="${W}" y2="${zeroY.toFixed(1)}" stroke="#2f343d" stroke-width="1.2" stroke-dasharray="4 4" />
+          <path d="${areaD}" fill="url(#${gradId})" />
+          <path d="${pathD}" fill="none" stroke="${lineColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          ${series.map((p, i) => i === 0 ? '' : `
+            <circle cx="${xOf(i).toFixed(1)}" cy="${yOf(p.equity).toFixed(1)}" r="3.5" fill="#090a0c" stroke="${p.pnl >= 0 ? '#10d884' : '#f6465d'}" stroke-width="1.8"
+              data-idx="${i}" class="eq-dot cursor-pointer" />
+          `).join('')}
+        `;
+
+        svg.querySelectorAll('.eq-dot').forEach(dot => {
+          dot.addEventListener('mouseenter', (e) => {
+            const p = series[Number(dot.dataset.idx)];
+            if (!p) return;
+            tooltip.innerHTML = `<div class="font-semibold">${escapeHtml(p.symbol)}</div><div>Equity: ${fmtMoney(p.equity)}</div><div class="${p.pnl >= 0 ? 'text-profit' : 'text-loss'}">Trade: ${fmtMoney(p.pnl, true)}</div>`;
+            tooltip.classList.remove('hidden');
+            const rect = document.getElementById('equityChartWrap').getBoundingClientRect();
+            const dotRect = dot.getBoundingClientRect();
+            const left = Math.min(Math.max(dotRect.left - rect.left - 44, 4), rect.width - 130);
+            const top = Math.max(dotRect.top - rect.top - 58, 0);
+            tooltip.style.left = `${left}px`;
+            tooltip.style.top = `${top}px`;
+          });
+          dot.addEventListener('mouseleave', () => tooltip.classList.add('hidden'));
+        });
+      }
+
+      function renderCalendar(allClosed) {
+        const y = state.calYear;
+        const m = state.calMonth;
+        const monthDate = new Date(y, m, 1);
+        const monthName = monthDate.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+        document.getElementById('calMonthTitle').textContent = monthName;
+
+        const firstDayIdx = (monthDate.getDay() + 6) % 7; // Mon=0..Sun=6
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const todayKey = toDateKey(new Date());
+
+        const monthMap = {};
+        let monthTotal = 0;
+        for (const t of allClosed) {
+          const dt = parseTradeDate(t);
+          if (dt.getFullYear() === y && dt.getMonth() === m) {
+            const k = toDateKey(dt);
+            if (!monthMap[k]) monthMap[k] = { pnl: 0, count: 0 };
+            monthMap[k].pnl += Number(t.netPnl) || 0;
+            monthMap[k].count++;
+            monthTotal += Number(t.netPnl) || 0;
+          }
+        }
+
+        let greenDays = 0;
+        let redDays = 0;
+        Object.values(monthMap).forEach(d => {
+          if (d.pnl > 0.004) greenDays++;
+          else if (d.pnl < -0.004) redDays++;
+        });
+
+        document.getElementById('calDaysSummary').textContent = `${greenDays} green · ${redDays} red days`;
+        const totalEl = document.getElementById('calMonthTotal');
+        totalEl.textContent = fmtMoney(monthTotal);
+        totalEl.className = `text-[15px] font-semibold tabular-nums ${monthTotal < -0.004 ? 'text-loss' : 'text-profit'}`;
+
+        let html = '';
+        for (let i = 0; i < firstDayIdx; i++) {
+          html += `<div class="cal-cell rounded-xl"></div>`;
+        }
+        for (let day = 1; day <= daysInMonth; day++) {
+          const k = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const info = monthMap[k];
+          const isToday = k === todayKey;
+          const isSelected = state.selectedDate === k;
+
+          let bgClass = 'bg-[#0e1013] border-borderSubtle/40 hover:border-borderStrong';
+          if (info) {
+            if (info.pnl > 0.004) {
+              bgClass = 'bg-profit/15 border-profit/30 hover:border-profit/60';
+            } else if (info.pnl < -0.004) {
+              bgClass = 'bg-loss/15 border-loss/30 hover:border-loss/60';
+            } else {
+              bgClass = 'bg-elevated border-borderStrong';
+            }
+          }
+          if (isSelected) bgClass += ' ring-1 ring-white';
+
+          html += `
+            <button type="button" data-date="${k}"
+              class="cal-day-btn cal-cell rounded-xl border p-1 sm:p-1.5 flex flex-col items-center justify-center transition-colors focus:outline-none ${bgClass}">
+              <span class="text-[12px] sm:text-[13px] font-medium ${isToday ? 'text-white font-bold underline decoration-profit underline-offset-2' : (info ? 'text-gray-100' : 'text-gray-300')}">${day}</span>
+              ${info ? `<span class="text-[9px] sm:text-[10px] font-semibold tabular-nums mt-0.5 leading-none ${info.pnl >= 0 ? 'text-profit' : 'text-loss'}">${fmtCompactMoney(info.pnl)}</span>` : ''}
+            </button>
+          `;
+        }
+
+        const grid = document.getElementById('calendarGrid');
+        grid.innerHTML = html;
+        grid.querySelectorAll('.cal-day-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const dk = btn.dataset.date;
+            state.selectedDate = state.selectedDate === dk ? null : dk;
+            state.activeTab = 'trades';
+            render();
+            if (state.selectedDate) {
+              document.getElementById('journalBottomSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          });
+        });
+      }
+
+      function renderTabsAndList(accountTrades, rangeTrades) {
+        const openTrades = accountTrades.filter(t => t.status === 'Open');
+        const closedCount = rangeTrades.filter(t => t.status === 'Closed').length;
+
+        document.getElementById('tabTradesCount').textContent = String(state.selectedDate ? accountTrades.filter(t => toDateKey(parseTradeDate(t)) === state.selectedDate && t.status === 'Closed').length : closedCount);
+        document.getElementById('tabOpenCount').textContent = String(openTrades.length);
+
+        document.querySelectorAll('.main-tab').forEach(btn => {
+          const active = btn.dataset.tab === state.activeTab;
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-muted', !active);
+          btn.classList.toggle('font-medium', !active);
+          const ul = btn.querySelector('.tab-underline');
+          if (ul) ul.classList.toggle('hidden', !active);
+        });
+
+        // Date filter bar
+        const dateBar = document.getElementById('activeDateFilterBar');
+        if (state.selectedDate) {
+          dateBar.classList.remove('hidden');
+          document.getElementById('activeDateFilterLabel').textContent = state.selectedDate;
+        } else {
+          dateBar.classList.add('hidden');
+        }
+
+        // Update sort chips
+        document.querySelectorAll('.sort-chip').forEach(chip => {
+          const active = chip.dataset.sort === state.sortBy;
+          chip.classList.toggle('chip-active', active);
+          const arrow = chip.querySelector('.sort-arrow');
+          if (arrow) {
+            arrow.textContent = active ? (state.sortDir === 'desc' ? '↓' : '↑') : '';
+          }
+        });
+
+        const controls = document.getElementById('tradesControls');
+        const listEl = document.getElementById('tradesListContainer');
+        const insightsEl = document.getElementById('insightsContainer');
+
+        if (state.activeTab === 'insights') {
+          controls.classList.add('hidden');
+          listEl.classList.add('hidden');
+          insightsEl.classList.remove('hidden');
+          renderInsights(rangeTrades.filter(t => t.status === 'Closed'), insightsEl);
+          return;
+        }
+
+        controls.classList.remove('hidden');
+        listEl.classList.remove('hidden');
+        insightsEl.classList.add('hidden');
+
+        // Pick source list
+        let items;
+        if (state.activeTab === 'open') {
+          items = [...openTrades];
+        } else if (state.selectedDate) {
+          items = accountTrades.filter(t => toDateKey(parseTradeDate(t)) === state.selectedDate);
+        } else {
+          items = rangeTrades.filter(t => t.status === 'Closed');
+        }
+
+        // Search filter
+        const q = state.search.trim().toLowerCase();
+        document.getElementById('clearSearchBtn').classList.toggle('hidden', q.length === 0);
+        if (q) {
+          items = items.filter(t =>
+            (t.symbol || '').toLowerCase().includes(q) ||
+            (t.setup || '').toLowerCase().includes(q) ||
+            (t.notes || '').toLowerCase().includes(q) ||
+            getAccountName(t.accountId).toLowerCase().includes(q)
+          );
+        }
+
+        // Sort
+        const dir = state.sortDir === 'asc' ? 1 : -1;
+        items.sort((a, b) => {
+          if (state.sortBy === 'symbol') return a.symbol.localeCompare(b.symbol) * dir;
+          if (state.sortBy === 'side') return a.side.localeCompare(b.side) * dir;
+          if (state.sortBy === 'size') return ((Number(a.size) || 0) - (Number(b.size) || 0)) * dir;
+          if (state.sortBy === 'pnl') return ((Number(a.netPnl) || 0) - (Number(b.netPnl) || 0)) * dir;
+          return (parseTradeDate(a) - parseTradeDate(b)) * dir;
+        });
+
+        if (items.length === 0) {
+          listEl.innerHTML = `
+            <div class="py-12 text-center space-y-3">
+              <p class="text-[14px] text-muted">No trades found.</p>
+              ${accountTrades.length === 0 && !q && !state.selectedDate && state.activeTab === 'trades' ? `
+                <button id="loadDemoBtn" type="button"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface hover:bg-surfaceHover border border-borderSubtle text-[12px] font-medium text-gray-300 transition-colors">
+                  Load sample trades to preview
+                </button>
+              ` : ''}
+            </div>
+          `;
+          const demoBtn = document.getElementById('loadDemoBtn');
+          if (demoBtn) demoBtn.addEventListener('click', loadSampleTrades);
+          return;
+        }
+
+        listEl.innerHTML = items.map(t => {
+          const dt = parseTradeDate(t);
+          const dateStr = dt.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+          const isProfit = (Number(t.netPnl) || 0) >= 0;
+          const isOpen = t.status === 'Open';
+          const pnlText = isOpen ? 'Open' : fmtMoney(t.netPnl, true);
+          const pnlColor = isOpen ? 'text-yellow-400' : (isProfit ? 'text-profit' : 'text-loss');
+          const rText = (!isOpen && t.rMultiple !== null && t.rMultiple !== '' && isFinite(Number(t.rMultiple)))
+            ? `${Number(t.rMultiple) >= 0 ? '+' : ''}${Number(t.rMultiple).toFixed(2)}R`
+            : '';
+
+          return `
+            <article data-id="${escapeHtml(t.id)}"
+              class="trade-card bg-surface hover:bg-surfaceHover border border-borderSubtle hover:border-borderStrong rounded-2xl p-3.5 sm:p-4 transition-colors cursor-pointer">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-[15px] font-bold text-white tracking-tight">${escapeHtml(t.symbol)}</span>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide ${
+                      t.side === 'Long' ? 'bg-profit/15 text-profit' : 'bg-loss/15 text-loss'
+                    }">${escapeHtml(t.side)}</span>
+                    ${t.setup ? `<span class="px-2 py-0.5 rounded-md bg-elevated border border-borderSubtle text-[11px] text-gray-300">${escapeHtml(t.setup)}</span>` : ''}
+                    ${t.followedPlan ? `<span class="px-1.5 py-0.5 rounded-md bg-profit/10 text-profit text-[10px] font-medium">✓ Plan</span>` : `<span class="px-1.5 py-0.5 rounded-md bg-loss/10 text-loss text-[10px] font-medium">✗ Off-plan</span>`}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-muted mt-1.5 tabular-nums">
+                    <span>${escapeHtml(dateStr)}</span>
+                    ${t.duration ? `<span>· ${escapeHtml(t.duration)}</span>` : ''}
+                    <span>· ${escapeHtml(getAccountName(t.accountId))}</span>
+                    ${t.size ? `<span>· Size ${escapeHtml(t.size)}</span>` : ''}
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-[16px] font-bold tabular-nums ${pnlColor}">${pnlText}</div>
+                  ${rText ? `<div class="text-[11px] font-medium text-muted tabular-nums mt-0.5">${rText}</div>` : ''}
+                </div>
+              </div>
+
+              ${(t.entryPrice || t.exitPrice) ? `
+                <div class="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-gray-300 tabular-nums">
+                  ${t.entryPrice ? `<span class="text-muted">Entry <strong class="text-gray-200 font-medium">${escapeHtml(t.entryPrice)}</strong></span>` : ''}
+                  ${t.exitPrice && !isOpen ? `<span class="text-muted">Exit <strong class="text-gray-200 font-medium">${escapeHtml(t.exitPrice)}</strong></span>` : ''}
+                  ${t.stopLoss ? `<span class="text-muted">SL <strong class="text-gray-200 font-medium">${escapeHtml(t.stopLoss)}</strong></span>` : ''}
+                  ${!isOpen && t.returnPct !== null && t.returnPct !== '' && isFinite(Number(t.returnPct)) ? `<span class="${Number(t.returnPct) >= 0 ? 'text-profit' : 'text-loss'} font-medium">${Number(t.returnPct) >= 0 ? '+' : ''}${Number(t.returnPct).toFixed(2)}%</span>` : ''}
+                </div>
+              ` : ''}
+
+              ${t.notes ? `<p class="mt-2 text-[12px] text-muted leading-relaxed line-clamp-2">${escapeHtml(t.notes)}</p>` : ''}
+
+              ${isOpen ? `
+                <div class="mt-3 pt-2.5 border-t border-borderSubtle flex justify-end">
+                  <button type="button" data-close-id="${escapeHtml(t.id)}"
+                    class="quick-close-btn px-3 py-1 rounded-lg bg-white text-[#090a0c] text-[12px] font-semibold hover:bg-gray-100 transition-colors">
+                    Close trade
+                  </button>
+                </div>
+              ` : ''}
+            </article>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('.trade-card').forEach(card => {
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('.quick-close-btn')) return;
+            openEditTradeModal(card.dataset.id, false);
+          });
+        });
+
+        listEl.querySelectorAll('.quick-close-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openEditTradeModal(btn.dataset.closeId, true);
+          });
+        });
+      }
+
+      function renderInsights(closedTrades, container) {
+        if (closedTrades.length === 0) {
+          container.innerHTML = `<div class="py-12 text-center text-[14px] text-muted">Log some closed trades to unlock setup, symbol, and discipline insights.</div>`;
+          return;
+        }
+
+        function groupStats(keyFn) {
+          const map = {};
+          for (const t of closedTrades) {
+            const k = keyFn(t) || 'Unspecified';
+            if (!map[k]) map[k] = { key: k, pnl: 0, count: 0, wins: 0 };
+            const p = Number(t.netPnl) || 0;
+            map[k].pnl += p;
+            map[k].count++;
+            if (p > 0.004) map[k].wins++;
+          }
+          return Object.values(map).sort((a, b) => b.pnl - a.pnl);
+        }
+
+        function renderGroupCard(title, rows) {
+          const maxAbs = Math.max(...rows.map(r => Math.abs(r.pnl)), 1);
+          return `
+            <div class="bg-surface border border-borderSubtle rounded-2xl p-4">
+              <h3 class="text-[14px] font-semibold text-white mb-3">${escapeHtml(title)}</h3>
+              <div class="space-y-2.5">
+                ${rows.map(r => {
+                  const pct = Math.max((Math.abs(r.pnl) / maxAbs) * 100, 4);
+                  const wr = Math.round((r.wins / r.count) * 100);
+                  return `
+                    <div>
+                      <div class="flex items-center justify-between text-[12px] mb-1">
+                        <span class="font-medium text-gray-200">${escapeHtml(r.key)} <span class="text-muted font-normal">· ${r.count} (${wr}% WR)</span></span>
+                        <span class="font-semibold tabular-nums ${r.pnl >= 0 ? 'text-profit' : 'text-loss'}">${fmtMoney(r.pnl, true)}</span>
+                      </div>
+                      <div class="w-full h-1.5 rounded-full bg-elevated overflow-hidden">
+                        <div class="h-full rounded-full ${r.pnl >= 0 ? 'bg-profit' : 'bg-loss'}" style="width:${pct}%"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        const bySetup = groupStats(t => t.setup || 'No setup');
+        const bySymbol = groupStats(t => t.symbol);
+        const bySide = groupStats(t => t.side);
+        const byPlan = groupStats(t => t.followedPlan ? 'Followed plan' : 'Broke plan');
+
+        container.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            ${renderGroupCard('By setup', bySetup)}
+            ${renderGroupCard('By symbol', bySymbol)}
+            ${renderGroupCard('Long vs Short', bySide)}
+            ${renderGroupCard('Plan discipline', byPlan)}
+          </div>
+        `;
+      }
+
+      function render() {
+        renderAccountSelectors();
+        renderTimeframeBar();
+
+        const accountTrades = getAccountTrades();
+        const allClosed = accountTrades.filter(t => t.status === 'Closed');
+        const range = getPeriodRanges(state.timeframe);
+
+        const rangeTrades = filterByRange(accountTrades, range.start, range.end);
+        const rangeClosed = rangeTrades.filter(t => t.status === 'Closed');
+        const prevClosed = range.prevStart ? filterByRange(allClosed, range.prevStart, range.prevEnd) : [];
+
+        const metrics = computeMetrics(rangeClosed);
+        const prevMetrics = computeMetrics(prevClosed);
+
+        renderHeroAndKpis(metrics, prevMetrics, range);
+        renderCapitalCard(allClosed);
+        renderWeeklyBars(allClosed);
+        renderEquityCurve(metrics, range);
+        renderCalendar(allClosed);
+        renderTabsAndList(accountTrades, rangeTrades);
+
+        // Privacy icon state
+        document.getElementById('eyeOpenIcon').classList.toggle('hidden', state.privacy);
+        document.getElementById('eyeOffIcon').classList.toggle('hidden', !state.privacy);
+      }
+
+      // --- Trade Modal Logic ---
+      function updateAutoCalc() {
+        const manual = document.getElementById('fManualOverride').checked;
+        const netEl = document.getElementById('fNetPnl');
+        const retEl = document.getElementById('fReturnPct');
+        const rEl = document.getElementById('fRMultiple');
+
+        netEl.readOnly = !manual;
+        retEl.readOnly = !manual;
+        rEl.readOnly = !manual;
+
+        const status = document.getElementById('fStatus').value;
+        document.getElementById('fExit').disabled = status === 'Open';
+
+        if (manual || status === 'Open') {
+          if (status === 'Open' && !manual) {
+            netEl.value = '';
+            retEl.value = '';
+            rEl.value = '';
+          }
+          return;
+        }
+
+        const side = document.getElementById('fSide').value;
+        const entry = parseFloat(document.getElementById('fEntry').value);
+        const exit = parseFloat(document.getElementById('fExit').value);
+        const size = parseFloat(document.getElementById('fSize').value);
+        const sl = parseFloat(document.getElementById('fStopLoss').value);
+        const riskIn = parseFloat(document.getElementById('fRisk').value);
+        const fees = parseFloat(document.getElementById('fFees').value) || 0;
+
+        if (!isNaN(entry) && !isNaN(exit) && !isNaN(size) && size > 0) {
+          const diff = side === 'Long' ? (exit - entry) : (entry - exit);
+          const netPnl = diff * size - fees;
+          netEl.value = netPnl.toFixed(2);
+          netEl.className = `w-full bg-bg border border-borderSubtle rounded-lg px-2.5 py-2 text-[13px] font-semibold focus:outline-none tabular-nums read-only:opacity-90 ${netPnl >= 0 ? 'text-profit' : 'text-loss'}`;
+
+          const notional = entry * size;
+          const retPct = notional > 0 ? (netPnl / notional) * 100 : 0;
+          retEl.value = retPct.toFixed(2);
+
+          let risk = !isNaN(riskIn) && riskIn > 0 ? riskIn : 0;
+          if (!risk && !isNaN(sl) && Math.abs(entry - sl) > 0) {
+            risk = Math.abs(entry - sl) * size;
+          }
+          rEl.value = risk > 0 ? (netPnl / risk).toFixed(2) : '';
+        } else {
+          netEl.value = '';
+          retEl.value = '';
+          rEl.value = '';
+          netEl.className = 'w-full bg-bg border border-borderSubtle rounded-lg px-2.5 py-2 text-[13px] font-semibold text-white focus:outline-none tabular-nums read-only:opacity-90';
+        }
+      }
+
+      function openNewTradeModal() {
+        document.getElementById('tradeModalTitle').textContent = 'Log a trade';
+        document.getElementById('editTradeId').value = '';
+        document.getElementById('tradeForm').reset();
+        const mAccs = getMarketAccounts();
+        document.getElementById('fAccount').value = state.selectedAccount !== 'all' ? state.selectedAccount : mAccs[0].id;
+        document.getElementById('fSide').value = 'Long';
+        document.getElementById('fStatus').value = 'Closed';
+        document.getElementById('fDateTime').value = toDatetimeLocalValue(new Date());
+        document.getElementById('fFees').value = '0';
+        document.getElementById('fFollowedPlan').checked = true;
+        document.getElementById('fManualOverride').checked = false;
+        document.getElementById('deleteTradeBtn').classList.add('hidden');
+        document.getElementById('tradeFormError').classList.add('hidden');
+        updateAutoCalc();
+        document.getElementById('tradeModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('fSymbol').focus(), 50);
+      }
+
+      function openEditTradeModal(id, forceClose = false) {
+        const t = state.trades.find(x => x.id === id);
+        if (!t) return;
+        document.getElementById('tradeModalTitle').textContent = forceClose ? 'Close trade' : 'Edit trade';
+        document.getElementById('editTradeId').value = t.id;
+        document.getElementById('fSymbol').value = t.symbol || '';
+        document.getElementById('fAccount').value = t.accountId || state.accounts[0].id;
+        document.getElementById('fSide').value = t.side || 'Long';
+        document.getElementById('fStatus').value = forceClose ? 'Closed' : (t.status || 'Closed');
+        document.getElementById('fDuration').value = t.duration || '';
+        document.getElementById('fDateTime').value = t.dateTime ? toDatetimeLocalValue(new Date(t.dateTime)) : toDatetimeLocalValue(new Date());
+        document.getElementById('fEntry').value = t.entryPrice ?? '';
+        document.getElementById('fExit').value = t.exitPrice ?? '';
+        document.getElementById('fSize').value = t.size ?? '';
+        document.getElementById('fStopLoss').value = t.stopLoss ?? '';
+        document.getElementById('fRisk').value = t.risk ?? '';
+        document.getElementById('fFees').value = t.fees ?? 0;
+        document.getElementById('fManualOverride').checked = Boolean(t.manualOverride);
+        document.getElementById('fNetPnl').value = t.netPnl ?? '';
+        document.getElementById('fReturnPct').value = t.returnPct ?? '';
+        document.getElementById('fRMultiple').value = t.rMultiple ?? '';
+        document.getElementById('fSetup').value = t.setup || '';
+        document.getElementById('fFollowedPlan').checked = Boolean(t.followedPlan);
+        document.getElementById('fNotes').value = t.notes || '';
+        document.getElementById('deleteTradeBtn').classList.remove('hidden');
+        document.getElementById('tradeFormError').classList.add('hidden');
+        updateAutoCalc();
+        document.getElementById('tradeModal').classList.remove('hidden');
+        if (forceClose) {
+          setTimeout(() => document.getElementById('fExit').focus(), 50);
+        }
+      }
+
+      function closeTradeModal() {
+        document.getElementById('tradeModal').classList.add('hidden');
+      }
+
+      function saveTradeFromForm(e) {
+        e.preventDefault();
+        const errEl = document.getElementById('tradeFormError');
+        const symbol = document.getElementById('fSymbol').value.trim().toUpperCase();
+        if (!symbol) {
+          errEl.textContent = 'Please enter a trading symbol.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const status = document.getElementById('fStatus').value;
+        const manual = document.getElementById('fManualOverride').checked;
+        const netPnlRaw = parseFloat(document.getElementById('fNetPnl').value);
+        if (status === 'Closed' && isNaN(netPnlRaw)) {
+          errEl.textContent = 'Enter Entry, Exit, and Size—or enable Manual override to enter Net P&L.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const editId = document.getElementById('editTradeId').value;
+        const trade = {
+          id: editId || ('t_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+          market: state.activeMarket,
+          symbol,
+          accountId: document.getElementById('fAccount').value || getMarketAccounts()[0].id,
+          side: document.getElementById('fSide').value,
+          status,
+          duration: document.getElementById('fDuration').value.trim(),
+          dateTime: document.getElementById('fDateTime').value || toDatetimeLocalValue(new Date()),
+          entryPrice: document.getElementById('fEntry').value === '' ? '' : Number(document.getElementById('fEntry').value),
+          exitPrice: document.getElementById('fExit').value === '' ? '' : Number(document.getElementById('fExit').value),
+          size: document.getElementById('fSize').value === '' ? '' : Number(document.getElementById('fSize').value),
+          stopLoss: document.getElementById('fStopLoss').value === '' ? '' : Number(document.getElementById('fStopLoss').value),
+          risk: document.getElementById('fRisk').value === '' ? '' : Number(document.getElementById('fRisk').value),
+          fees: Number(document.getElementById('fFees').value) || 0,
+          manualOverride: manual,
+          netPnl: status === 'Open' ? 0 : (isNaN(netPnlRaw) ? 0 : Number(netPnlRaw.toFixed(2))),
+          returnPct: document.getElementById('fReturnPct').value === '' ? null : Number(document.getElementById('fReturnPct').value),
+          rMultiple: document.getElementById('fRMultiple').value === '' ? null : Number(document.getElementById('fRMultiple').value),
+          setup: document.getElementById('fSetup').value.trim(),
+          followedPlan: document.getElementById('fFollowedPlan').checked,
+          notes: document.getElementById('fNotes').value.trim(),
+        };
+
+        if (editId) {
+          const idx = state.trades.findIndex(x => x.id === editId);
+          if (idx !== -1) state.trades[idx] = trade;
+          showToast('Trade updated');
+        } else {
+          state.trades.push(trade);
+          showToast('Trade logged');
+        }
+
+        saveState();
+        closeTradeModal();
+        render();
+      }
+
+      // --- Sample Trades Loader (only triggered by user button) ---
+      function loadSampleTrades() {
+        const mAccs = getMarketAccounts();
+        const acc = mAccs[0].id;
+        const base = new Date();
+        const mkDate = (daysAgo, hour = 14) => {
+          const d = new Date(base);
+          d.setDate(d.getDate() - daysAgo);
+          d.setHours(hour, 15, 0, 0);
+          return toDatetimeLocalValue(d);
+        };
+        const samples = state.activeMarket === 'indian' ? [
+          { symbol: 'NIFTY', side: 'Long', status: 'Closed', duration: '45m', dateTime: mkDate(0, 10), entryPrice: 24180, exitPrice: 24290, size: 75, stopLoss: 24120, risk: 4500, fees: 60, netPnl: 8190, returnPct: 0.45, rMultiple: 1.82, setup: 'Breakout', followedPlan: true, notes: 'Opening range breakout with strong Bank Nifty support.' },
+          { symbol: 'BANKNIFTY', side: 'Short', status: 'Closed', duration: '30m', dateTime: mkDate(1, 14), entryPrice: 52100, exitPrice: 52280, size: 30, stopLoss: 52250, risk: 4500, fees: 55, netPnl: -5455, returnPct: -0.35, rMultiple: -1.21, setup: 'Reversal', followedPlan: false, notes: 'Shorted too early near day high without rejection candle.' },
+          { symbol: 'RELIANCE', side: 'Long', status: 'Closed', duration: '2h', dateTime: mkDate(2, 11), entryPrice: 1265, exitPrice: 1288, size: 200, stopLoss: 1255, risk: 2000, fees: 80, netPnl: 4520, returnPct: 1.79, rMultiple: 2.26, setup: 'Pullback', followedPlan: true, notes: 'Clean VWAP pullback bounce.' },
+          { symbol: 'TCS', side: 'Long', status: 'Open', duration: 'Running', dateTime: mkDate(0, 13), entryPrice: 4210, exitPrice: '', size: 25, stopLoss: 4160, risk: 1250, fees: 0, netPnl: 0, returnPct: null, rMultiple: null, setup: 'Range', followedPlan: true, notes: 'Holding swing breakout above 4200.' },
+        ] : [
+          { symbol: 'BTCUSDT', side: 'Long', status: 'Closed', duration: '1h 20m', dateTime: mkDate(0, 11), entryPrice: 94200, exitPrice: 94950, size: 0.4, stopLoss: 93850, risk: 140, fees: 12, netPnl: 288, returnPct: 0.76, rMultiple: 2.06, setup: 'Breakout', followedPlan: true, notes: 'Clean volume breakout above intraday range.' },
+          { symbol: 'ETHUSDT', side: 'Short', status: 'Closed', duration: '45m', dateTime: mkDate(1, 15), entryPrice: 3420, exitPrice: 3465, size: 3, stopLoss: 3460, risk: 120, fees: 8, netPnl: -143, returnPct: -1.39, rMultiple: -1.19, setup: 'Reversal', followedPlan: false, notes: 'Chased counter-trend short before confirmation.' },
+          { symbol: 'SOLUSDT', side: 'Long', status: 'Closed', duration: '2h 10m', dateTime: mkDate(2, 10), entryPrice: 212, exitPrice: 220, size: 25, stopLoss: 208, risk: 100, fees: 6, netPnl: 194, returnPct: 3.66, rMultiple: 1.94, setup: 'Pullback', followedPlan: true, notes: 'Held EMA bounce cleanly into resistance.' },
+          { symbol: 'BTCUSDT', side: 'Short', status: 'Open', duration: 'Running', dateTime: mkDate(0, 18), entryPrice: 95100, exitPrice: '', size: 0.25, stopLoss: 95600, risk: 125, fees: 0, netPnl: 0, returnPct: null, rMultiple: null, setup: 'Range', followedPlan: true, notes: 'Watching key resistance rejection.' },
+        ];
+        samples.forEach((s, i) => {
+          state.trades.push({ ...s, market: state.activeMarket, id: 'sample_' + Date.now() + '_' + i, accountId: acc, manualOverride: false });
+        });
+        saveState();
+        render();
+        showToast(state.activeMarket === 'indian' ? 'Indian Market samples loaded' : 'Crypto samples loaded');
+      }
+
+      // --- Accounts Modal ---
+      function renderAccountsModal() {
+        const mAccs = getMarketAccounts();
+        const list = document.getElementById('accountsList');
+        list.innerHTML = mAccs.map(a => {
+          const count = state.trades.filter(t => t.accountId === a.id && (t.market || 'crypto') === state.activeMarket).length;
+          return `
+            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-elevated border border-borderSubtle">
+              <div>
+                <div class="text-[14px] font-semibold text-white">${escapeHtml(a.name)}</div>
+                <div class="text-[11px] text-muted tabular-nums">${count} trade${count === 1 ? '' : 's'} · Capital ${fmtMoney(a.startingCapital || 0)}</div>
+              </div>
+              ${mAccs.length > 1 ? `
+                <button type="button" data-del-acc="${escapeHtml(a.id)}" class="del-acc-btn text-[12px] text-muted hover:text-loss transition-colors">Remove</button>
+              ` : `<span class="text-[11px] text-mutedDark">Default</span>`}
+            </div>
+          `;
+        }).join('');
+
+        list.querySelectorAll('.del-acc-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.delAcc;
+            const acc = mAccs.find(x => x.id === id);
+            const fallbackAcc = mAccs.find(x => x.id !== id);
+            openConfirm('Remove account?', `Trades under "${acc?.name}" will be moved to ${fallbackAcc.name}.`, 'Remove', () => {
+              state.trades = state.trades.map(t => t.accountId === id ? { ...t, accountId: fallbackAcc.id } : t);
+              state.accounts = state.accounts.filter(x => x.id !== id);
+              if (state.selectedAccount === id) state.selectedAccount = 'all';
+              saveState();
+              renderAccountsModal();
+              render();
+              showToast('Account removed');
+            });
+          });
+        });
+      }
+
+      // --- Export / Import ---
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportJSON() {
+        const payload = {
+          app: 'My Journal',
+          exportedAt: new Date().toISOString(),
+          accounts: state.accounts,
+          trades: state.trades,
+        };
+        downloadFile(JSON.stringify(payload, null, 2), `my-journal-backup-${toDateKey(new Date())}.json`, 'application/json');
+        document.getElementById('exportModal').classList.add('hidden');
+        showToast('JSON backup exported');
+      }
+
+      function exportCSV() {
+        const headers = ['id', 'market', 'dateTime', 'symbol', 'account', 'side', 'status', 'duration', 'entryPrice', 'exitPrice', 'size', 'stopLoss', 'risk', 'fees', 'netPnl', 'returnPct', 'rMultiple', 'setup', 'followedPlan', 'notes'];
+        const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const rows = [headers.join(',')];
+        for (const t of state.trades) {
+          rows.push([
+            t.id, t.market || 'crypto', t.dateTime, t.symbol, getAccountName(t.accountId), t.side, t.status, t.duration,
+            t.entryPrice, t.exitPrice, t.size, t.stopLoss, t.risk, t.fees, t.netPnl, t.returnPct, t.rMultiple,
+            t.setup, t.followedPlan ? 'true' : 'false', t.notes
+          ].map(csvCell).join(','));
+        }
+        downloadFile(rows.join('\n'), `my-journal-trades-${toDateKey(new Date())}.csv`, 'text/csv');
+        document.getElementById('exportModal').classList.add('hidden');
+        showToast('CSV exported');
+      }
+
+      function parseCSVLine(line) {
+        const out = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (inQuotes) {
+            if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+            else if (ch === '"') { inQuotes = false; }
+            else cur += ch;
+          } else {
+            if (ch === '"') inQuotes = true;
+            else if (ch === ',') { out.push(cur); cur = ''; }
+            else cur += ch;
+          }
+        }
+        out.push(cur);
+        return out;
+      }
+
+      function handleImportFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const text = String(reader.result || '');
+            if (file.name.toLowerCase().endsWith('.json')) {
+              const data = JSON.parse(text);
+              if (Array.isArray(data.accounts) && data.accounts.length > 0) {
+                state.accounts = data.accounts;
+              }
+              if (Array.isArray(data.trades)) {
+                state.trades = data.trades;
+                saveState();
+                render();
+                showToast(`Imported ${data.trades.length} trade${data.trades.length === 1 ? '' : 's'}`);
+              } else {
+                showToast('Invalid JSON backup format', true);
+              }
+            } else {
+              const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+              if (lines.length < 2) { showToast('CSV file is empty', true); return; }
+              const headers = parseCSVLine(lines[0]).map(h => h.trim().toLowerCase());
+              let imported = 0;
+              for (let i = 1; i < lines.length; i++) {
+                const cols = parseCSVLine(lines[i]);
+                const get = name => {
+                  const idx = headers.indexOf(name.toLowerCase());
+                  return idx >= 0 ? (cols[idx] || '').trim() : '';
+                };
+                const symbol = (get('symbol') || 'TRADE').toUpperCase();
+                state.trades.push({
+                  id: 'imp_' + Date.now() + '_' + i,
+                  symbol,
+                  accountId: state.accounts[0].id,
+                  side: get('side') === 'Short' ? 'Short' : 'Long',
+                  status: get('status') === 'Open' ? 'Open' : 'Closed',
+                  duration: get('duration'),
+                  dateTime: get('datetime') || toDatetimeLocalValue(new Date()),
+                  entryPrice: get('entryprice') === '' ? '' : Number(get('entryprice')),
+                  exitPrice: get('exitprice') === '' ? '' : Number(get('exitprice')),
+                  size: get('size') === '' ? '' : Number(get('size')),
+                  stopLoss: get('stoploss') === '' ? '' : Number(get('stoploss')),
+                  risk: get('risk') === '' ? '' : Number(get('risk')),
+                  fees: Number(get('fees')) || 0,
+                  manualOverride: true,
+                  netPnl: Number(get('netpnl')) || 0,
+                  returnPct: get('returnpct') === '' ? null : Number(get('returnpct')),
+                  rMultiple: get('rmultiple') === '' ? null : Number(get('rmultiple')),
+                  setup: get('setup'),
+                  followedPlan: get('followedplan').toLowerCase() !== 'false',
+                  notes: get('notes'),
+                });
+                imported++;
+              }
+              saveState();
+              render();
+              showToast(`Imported ${imported} trade${imported === 1 ? '' : 's'} from CSV`);
+            }
+          } catch (err) {
+            showToast('Could not parse file', true);
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // --- Event Listeners ---
+      document.querySelectorAll('.market-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeMarket = btn.dataset.market === 'indian' ? 'indian' : 'crypto';
+          const mAccs = getMarketAccounts();
+          state.selectedAccount = mAccs.length > 0 ? mAccs[0].id : 'all';
+          state.timeframe = 'today';
+          state.customOpen = false;
+          state.selectedDate = null;
+          saveState();
+          render();
+        });
+      });
+
+      document.getElementById('privacyToggleBtn').addEventListener('click', () => {
+        state.privacy = !state.privacy;
+        saveState();
+        render();
+      });
+
+      document.getElementById('accountSelect').addEventListener('change', (e) => {
+        state.selectedAccount = e.target.value;
+        saveState();
+        render();
+      });
+
+      document.getElementById('editCapitalBtn').addEventListener('click', () => {
+        const mAccs = getMarketAccounts();
+        if (state.selectedAccount === 'all') {
+          renderAccountsModal();
+          document.getElementById('accountsModal').classList.remove('hidden');
+          showToast('Select an account to edit its capital');
+          return;
+        }
+        const acc = mAccs.find(a => a.id === state.selectedAccount) || mAccs[0];
+        const sym = getCurrencySymbol();
+        const marketLabel = state.activeMarket === 'indian' ? 'Indian Market' : 'Crypto';
+        document.getElementById('capitalModalTitle').textContent = `${acc.name} · Capital`;
+        document.getElementById('capitalModalHint').textContent = `Set the starting capital for ${acc.name} (${marketLabel}).`;
+        document.getElementById('capitalInputLabel').textContent = `Starting Capital (${sym})`;
+        document.getElementById('capitalInput').value = acc.startingCapital ? String(acc.startingCapital) : '';
+        document.getElementById('capitalModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('capitalInput').focus(), 50);
+      });
+
+      document.getElementById('closeCapitalModalBtn').addEventListener('click', () => {
+        document.getElementById('capitalModal').classList.add('hidden');
+      });
+      document.getElementById('cancelCapitalBtn').addEventListener('click', () => {
+        document.getElementById('capitalModal').classList.add('hidden');
+      });
+      document.getElementById('capitalForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = parseFloat(document.getElementById('capitalInput').value);
+        if (isNaN(val) || val < 0) {
+          showToast('Enter a valid capital amount', true);
+          return;
+        }
+        const mAccs = getMarketAccounts();
+        const acc = mAccs.find(a => a.id === state.selectedAccount) || mAccs[0];
+        if (acc) {
+          acc.startingCapital = Number(val.toFixed(2));
+          saveState();
+          render();
+          showToast(`Capital updated to ${fmtMoney(acc.startingCapital)}`);
+        }
+        document.getElementById('capitalModal').classList.add('hidden');
+      });
+
+      document.getElementById('addAccountBtn').addEventListener('click', () => {
+        renderAccountsModal();
+        document.getElementById('accountsModal').classList.remove('hidden');
+      });
+
+      document.getElementById('closeAccountsModalBtn').addEventListener('click', () => {
+        document.getElementById('accountsModal').classList.add('hidden');
+      });
+
+      document.getElementById('addAccountForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('newAccountName').value.trim();
+        if (!name) return;
+        const capVal = parseFloat(document.getElementById('newAccountCapital').value);
+        const startingCapital = !isNaN(capVal) && capVal >= 0 ? capVal : 0;
+        const id = 'acc_' + Date.now();
+        state.accounts.push({ id, name, market: state.activeMarket, startingCapital });
+        state.selectedAccount = id;
+        document.getElementById('newAccountName').value = '';
+        document.getElementById('newAccountCapital').value = '';
+        saveState();
+        renderAccountsModal();
+        render();
+        showToast(`Account "${name}" added`);
+      });
+
+      document.getElementById('exportBtn').addEventListener('click', () => {
+        document.getElementById('exportModal').classList.remove('hidden');
+      });
+      document.getElementById('closeExportModalBtn').addEventListener('click', () => {
+        document.getElementById('exportModal').classList.add('hidden');
+      });
+      document.getElementById('exportJsonBtn').addEventListener('click', exportJSON);
+      document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+      document.getElementById('downloadAppBtn').addEventListener('click', () => {
+        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        downloadFile(html, 'index.html', 'text/html;charset=utf-8');
+        document.getElementById('exportModal').classList.add('hidden');
+        showToast('Downloaded index.html');
+      });
+
+      document.getElementById('importBtn').addEventListener('click', () => {
+        document.getElementById('importFileInput').click();
+      });
+      document.getElementById('importFileInput').addEventListener('change', (e) => {
+        const f = e.target.files[0];
+        handleImportFile(f);
+        e.target.value = '';
+      });
+
+      document.querySelectorAll('.tf-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tf = btn.dataset.tf;
+          if (tf === 'custom') {
+            if (state.timeframe === 'custom') {
+              state.customOpen = !state.customOpen;
+            } else {
+              state.timeframe = 'custom';
+              state.customOpen = true;
+            }
+          } else {
+            state.timeframe = tf;
+            state.customOpen = false;
+          }
+          state.selectedDate = null;
+          saveState();
+          render();
+        });
+      });
+
+      document.getElementById('closeCustomRangeBtn').addEventListener('click', () => {
+        state.customOpen = false;
+        renderTimeframeBar();
+      });
+
+      document.querySelectorAll('.range-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.preset;
+          const today = new Date();
+          let fromD = new Date(today);
+          let toD = new Date(today);
+          if (p === '7d') {
+            fromD.setDate(today.getDate() - 6);
+          } else if (p === '30d') {
+            fromD.setDate(today.getDate() - 29);
+          } else if (p === 'lastMonth') {
+            fromD = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+            toD = new Date(today.getFullYear(), today.getMonth(), 0);
+          } else if (p === 'lastQuarter') {
+            const curQ = Math.floor(today.getMonth() / 3);
+            const startM = (curQ - 1) * 3;
+            fromD = new Date(today.getFullYear(), startM, 1);
+            toD = new Date(today.getFullYear(), startM + 3, 0);
+          }
+          document.getElementById('customFromInput').value = toDateKey(fromD);
+          document.getElementById('customToInput').value = toDateKey(toD);
+          document.querySelectorAll('.range-preset-btn').forEach(b => b.classList.remove('chip-active'));
+          btn.classList.add('chip-active');
+        });
+      });
+
+      document.getElementById('applyCustomRangeBtn').addEventListener('click', () => {
+        const fromVal = document.getElementById('customFromInput').value;
+        const toVal = document.getElementById('customToInput').value;
+        if (!fromVal || !toVal) {
+          showToast('Select both From and To dates', true);
+          return;
+        }
+        if (fromVal > toVal) {
+          state.customFrom = toVal;
+          state.customTo = fromVal;
+        } else {
+          state.customFrom = fromVal;
+          state.customTo = toVal;
+        }
+        state.timeframe = 'custom';
+        state.customOpen = false;
+        state.selectedDate = null;
+        saveState();
+        render();
+        showToast('Custom range applied');
+      });
+
+      document.getElementById('calPrevBtn').addEventListener('click', () => {
+        state.calMonth--;
+        if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+        render();
+      });
+      document.getElementById('calNextBtn').addEventListener('click', () => {
+        state.calMonth++;
+        if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+        render();
+      });
+
+      document.querySelectorAll('.main-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          render();
+        });
+      });
+
+      document.getElementById('clearDateFilterBtn').addEventListener('click', () => {
+        state.selectedDate = null;
+        render();
+      });
+
+      document.getElementById('clearAllBtn').addEventListener('click', () => {
+        const marketTrades = state.trades.filter(t => (t.market || 'crypto') === state.activeMarket);
+        if (marketTrades.length === 0) {
+          showToast('No trades to clear in this tab');
+          return;
+        }
+        const marketLabel = state.activeMarket === 'indian' ? 'Indian Market' : 'Crypto';
+        openConfirm(`Clear ${marketLabel} trades?`, `This permanently deletes all logged trades under the ${marketLabel} tab.`, 'Clear all', () => {
+          state.trades = state.trades.filter(t => (t.market || 'crypto') !== state.activeMarket);
+          state.selectedDate = null;
+          saveState();
+          render();
+          showToast(`${marketLabel} trades cleared`);
+        });
+      });
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderTabsAndList(
+          getAccountTrades(),
+          filterByRange(getAccountTrades(), getPeriodRanges(state.timeframe).start, getPeriodRanges(state.timeframe).end)
+        );
+      });
+      document.getElementById('clearSearchBtn').addEventListener('click', () => {
+        state.search = '';
+        document.getElementById('searchInput').value = '';
+        render();
+      });
+
+      document.querySelectorAll('.sort-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const s = chip.dataset.sort;
+          if (state.sortBy === s) {
+            state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
+          } else {
+            state.sortBy = s;
+            state.sortDir = s === 'symbol' || s === 'side' ? 'asc' : 'desc';
+          }
+          renderTabsAndList(
+            getAccountTrades(),
+            filterByRange(getAccountTrades(), getPeriodRanges(state.timeframe).start, getPeriodRanges(state.timeframe).end)
+          );
+        });
+      });
+
+      // Trade modal events
+      document.getElementById('openLogModalBtn').addEventListener('click', openNewTradeModal);
+      document.getElementById('closeTradeModalBtn').addEventListener('click', closeTradeModal);
+      document.getElementById('cancelTradeBtn').addEventListener('click', closeTradeModal);
+      document.getElementById('tradeForm').addEventListener('submit', saveTradeFromForm);
+
+      document.getElementById('deleteTradeBtn').addEventListener('click', () => {
+        const id = document.getElementById('editTradeId').value;
+        if (!id) return;
+        openConfirm('Delete trade?', 'This trade will be permanently removed.', 'Delete', () => {
+          state.trades = state.trades.filter(t => t.id !== id);
+          saveState();
+          closeTradeModal();
+          render();
+          showToast('Trade deleted');
+        });
+      });
+
+      ['fSide', 'fStatus', 'fEntry', 'fExit', 'fSize', 'fStopLoss', 'fRisk', 'fFees', 'fManualOverride'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', updateAutoCalc);
+        el.addEventListener('change', updateAutoCalc);
+      });
+
+      document.querySelectorAll('.setup-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.getElementById('fSetup').value = chip.dataset.setup;
+        });
+      });
+
+      // Confirm modal events
+      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        const cb = confirmCallback;
+        closeConfirm();
+        if (cb) cb();
+      });
+
+      // Close modals on backdrop click
+      ['tradeModal', 'accountsModal', 'capitalModal', 'exportModal', 'confirmModal'].forEach(id => {
+        document.getElementById(id).addEventListener('click', (e) => {
+          if (e.target.id === id) {
+            if (id === 'confirmModal') closeConfirm();
+            else e.target.classList.add('hidden');
+          }
+        });
+      });
+
+      function openSyncModal() {
+        document.getElementById('sbUrlInput').value = sbConfig.url || 'https://wrkowfnuonvqxechpkhk.supabase.co';
+        document.getElementById('sbKeyInput').value = sbConfig.key || '';
+        document.getElementById('sbSyncKeyInput').value = sbConfig.syncKey || 'my-journal-main';
+        document.getElementById('sbAutoSyncCheck').checked = sbConfig.autoSync !== false;
+        document.getElementById('sbDisconnectBtn').classList.toggle('hidden', !isSbConfigured());
+        if (isSbConfigured()) {
+          updateSyncBanner(`Connected to ${sbConfig.url} · Sync Key: "${sbConfig.syncKey}"${sbConfig.lastSynced ? ' · Last synced ' + sbConfig.lastSynced : ''}`, 'ok');
+        } else {
+          updateSyncBanner('Currently saving locally in this browser only. Connect your Supabase project to sync across mobile and laptop.', 'neutral');
+        }
+        document.getElementById('syncModal').classList.remove('hidden');
+      }
+
+      document.getElementById('syncPill').addEventListener('click', openSyncModal);
+      document.getElementById('closeSyncModalBtn').addEventListener('click', () => {
+        document.getElementById('syncModal').classList.add('hidden');
+      });
+      document.getElementById('syncModal').addEventListener('click', (e) => {
+        if (e.target.id === 'syncModal') document.getElementById('syncModal').classList.add('hidden');
+      });
+
+      document.getElementById('supabaseConfigForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const urlEl = document.getElementById('sbUrlInput');
+        const keyEl = document.getElementById('sbKeyInput');
+        const syncKeyEl = document.getElementById('sbSyncKeyInput');
+        const url = normalizeSbUrl(urlEl.value);
+        const key = keyEl.value.trim();
+        let syncKey = syncKeyEl.value.trim();
+        if (!syncKey) {
+          syncKey = 'my-journal-main';
+          syncKeyEl.value = syncKey;
+        }
+        const autoSync = document.getElementById('sbAutoSyncCheck').checked;
+        if (!url) {
+          updateSyncBanner('Please enter your Supabase Project URL or Project ID (for example: wrkowfnuonvqxechpkhk).', 'err');
+          showToast('Enter Project URL or Project ID', true);
+          urlEl.focus();
+          return;
+        }
+        if (!key) {
+          updateSyncBanner('Please paste your Publishable Key (sb_publishable_...) from Supabase → Settings → API Keys.', 'err');
+          showToast('Paste your Publishable Key', true);
+          keyEl.focus();
+          return;
+        }
+        sbConfig = { url, key, syncKey, autoSync, lastSynced: sbConfig.lastSynced };
+        saveSbConfig();
+        document.getElementById('sbDisconnectBtn').classList.remove('hidden');
+        const ok = await pullFromSupabase(false);
+        if (ok && state.trades.length > 0 && !sbConfig.lastSynced) {
+          await pushToSupabase(true);
+        }
+      });
+
+      document.getElementById('sbPullBtn').addEventListener('click', () => {
+        if (!isSbConfigured()) { showToast('Save Supabase settings first', true); return; }
+        pullFromSupabase(false);
+      });
+      document.getElementById('sbPushBtn').addEventListener('click', () => {
+        if (!isSbConfigured()) { showToast('Save Supabase settings first', true); return; }
+        pushToSupabase(false);
+      });
+      document.getElementById('sbDisconnectBtn').addEventListener('click', () => {
+        sbConfig = { url: '', key: '', syncKey: 'my-journal-main', autoSync: true, lastSynced: null };
+        saveSbConfig();
+        setSyncPill('ok', 'Synced');
+        document.getElementById('sbUrlInput').value = '';
+        document.getElementById('sbKeyInput').value = '';
+        document.getElementById('sbDisconnectBtn').classList.add('hidden');
+        updateSyncBanner('Disconnected from Supabase. All local trades remain saved in this browser.', 'neutral');
+        showToast('Cloud sync disconnected');
+      });
+
+      document.getElementById('copySqlBtn').addEventListener('click', () => {
+        const sql = document.getElementById('supabaseSqlCode').textContent;
+        const done = () => showToast('SQL copied to clipboard');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(sql).then(done).catch(() => {
+            const ta = document.createElement('textarea');
+            ta.value = sql;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            done();
+          });
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = sql;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          done();
+        }
+      });
+
+      // Keyboard Escape closes modals
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeConfirm();
+          document.getElementById('tradeModal').classList.add('hidden');
+          document.getElementById('accountsModal').classList.add('hidden');
+          document.getElementById('exportModal').classList.add('hidden');
+          document.getElementById('capitalModal').classList.add('hidden');
+          document.getElementById('syncModal').classList.add('hidden');
+        }
+      });
+
+      // Initial render + auto-pull if Supabase configured
+      render();
+      if (isSbConfigured()) {
+        setSyncPill('ok', 'Cloud synced');
+        if (sbConfig.autoSync) pullFromSupabase(true);
+      }
+    })();
+  </script>
+</body>
+</html>
